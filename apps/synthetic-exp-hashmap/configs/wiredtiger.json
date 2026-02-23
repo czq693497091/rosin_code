@@ -1,0 +1,18 @@
+{
+    "name": "wiredtiger",
+    "num_thds": 12,
+    "init_local_mem_size": 4,
+    "init_far_mem_size": 4,
+    "peak_memory_size": 21.3,
+    "obj_size": 612,
+    "recon_cost": 21,
+    "target_kops": 800,
+    "duration": 800,
+    "warmup": 0,
+    "miss": 10,
+    "compute_cost": 12,
+    "enable_far_memory": false,
+    "gc_thresh_1": 0.85,
+    "gc_thresh_2": 0.95,
+    "gc_thresh_3": 0.99
+}

@@ -1,0 +1,1 @@
+All the application with local 1GB and no far memory.

@@ -1,0 +1,18 @@
+{
+    "name": "storageserver",
+    "num_thds": 4,
+    "init_local_mem_size": 4,
+    "init_far_mem_size": 4,
+    "peak_memory_size": 20.4,
+    "obj_size": 4096,
+    "target_kops": 330,
+    "duration": 800,
+    "warmup": 0,
+    "miss": 10,
+    "compute_cost": 10,
+    "recon_cost": 11,
+    "enable_far_memory": false,
+    "gc_thresh_1": 0.85,
+    "gc_thresh_2": 0.95,
+    "gc_thresh_3": 0.99
+}

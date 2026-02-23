@@ -1,0 +1,2 @@
+- The result following the scripts setting of exp1-4
+- The constant setting is 1GB local memory and 5GB far memory

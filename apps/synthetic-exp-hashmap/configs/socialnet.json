@@ -1,0 +1,22 @@
+{
+    "name": "socialnet",
+    "num_thds": 20,
+    "init_local_mem_size": 5,
+    "init_far_mem_size": 5,
+    "peak_memory_size": 12.2,
+    "obj_size": 10240,
+    "target_kops": 36,
+    "duration": 1200,
+    "warmup": 0,
+    "miss": 10,
+    "recon_cost": -1,
+    "recon_cost_min": 99,
+    "recon_cost_max": 3228,
+    "compute_cost": -1,
+    "compute_cost_min": 100,
+    "compute_cost_max": 1000,
+    "enable_far_memory": true,
+    "gc_thresh_1": 0.85,
+    "gc_thresh_2": 0.95,
+    "gc_thresh_3": 0.99
+}

@@ -1,0 +1,53 @@
+# Config
+# config/*.config
+*.pdf
+*.txt
+*.log
+/demo/
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled libraries
+lib/*
+*.lai
+*.la
+*.a
+*.so
+*.lib
+
+# Executables
+build
+bin/*
+*.exe
+*.out
+*.app
+
+# Clangd index
+**/.cache/*
+**/compile_commands.json
+**/.clangd/*
+
+# VSCode
+**/.vscode/
+
+# TodoList
+todolist.md

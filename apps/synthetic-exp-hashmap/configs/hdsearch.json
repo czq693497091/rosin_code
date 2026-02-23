@@ -1,0 +1,21 @@
+{
+    "name": "hdsearch",
+    "num_thds": 12,
+    "init_local_mem_size": 4,
+    "init_far_mem_size": 4,
+    "peak_memory_size": 13.6,
+    "peak_far_memory_size": 13.6,
+    "obj_size": 8192,
+    "target_kops": 60,
+    "duration": 1200,
+    "warmup": 0,
+    "miss": 10,
+    "compute_cost": -1,
+    "compute_cost_min": 75,
+    "compute_cost_max": 316, 
+    "recon_cost": 1244.2,
+    "enable_far_memory": true,
+    "gc_thresh_1": 0.85,
+    "gc_thresh_2": 0.95,
+    "gc_thresh_3": 0.99
+}
