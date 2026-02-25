@@ -19,7 +19,7 @@
 #define BLKCACHE_UNCONFIGURED 0
 #define BLKCACHE_DRAM 1
 #define BLKCACHE_NVRAM 2
-#define BLKCACHE_MIDAS 3 /* [Rosin] */
+#define BLKCACHE_ROSIN 3 /* [Rosin] */
 
 /* Hash bucket array size. */
 #define BLKCACHE_HASHSIZE_DEFAULT 32768

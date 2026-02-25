@@ -285,7 +285,7 @@ config_lib(
 )
 
 config_lib(
-    HAVE_LIBMIDAS
+    HAVE_LIBROSIN
     "rosin library exists."
     LIB "rosin"
     HEADER "rosin.h"

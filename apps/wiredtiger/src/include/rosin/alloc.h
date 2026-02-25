@@ -1,5 +1,5 @@
-#ifndef __MIDAS_ALLOC_H
-#define __MIDAS_ALLOC_H
+#ifndef __ROSIN_ALLOC_H
+#define __ROSIN_ALLOC_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -13,4 +13,4 @@
             __rosin_free_int(session, __p); \
     } while (0)
 
-#endif // __MIDAS_ALLOC_H
+#endif // __ROSIN_ALLOC_H

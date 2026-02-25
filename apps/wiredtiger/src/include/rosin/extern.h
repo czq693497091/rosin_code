@@ -1,5 +1,5 @@
-#ifndef __MIDAS_EXTERN_H
-#define __MIDAS_EXTERN_H
+#ifndef __ROSIN_EXTERN_H
+#define __ROSIN_EXTERN_H
 
 extern void rosin_runtime_init(WT_SESSION_IMPL *session);
 extern void rosin_runtime_destroy(WT_SESSION_IMPL *session);
@@ -14,4 +14,4 @@ extern int __rosin_buf_grow_worker(WT_SESSION_IMPL *session, WT_ITEM *buf, size_
   WT_GCC_FUNC_DECL_ATTRIBUTE((visibility("default")))
     WT_GCC_FUNC_DECL_ATTRIBUTE((warn_unused_result));
 
-#endif // __MIDAS_EXTERN_H
+#endif // __ROSIN_EXTERN_H

@@ -52,7 +52,7 @@ __blkcache_alloc(WT_SESSION_IMPL *session, size_t size, void **retp)
 
     if (blkcache->type == BLKCACHE_DRAM)
         return (__wt_malloc(session, size, retp));
-    else if (blkcache->type == BLKCACHE_MIDAS)
+    else if (blkcache->type == BLKCACHE_ROSIN)
         return (__rosin_malloc(session, size, retp));
     else if (blkcache->type == BLKCACHE_NVRAM) {
 #ifdef ENABLE_MEMKIND
@@ -83,7 +83,7 @@ __blkcache_free(WT_SESSION_IMPL *session, void *ptr)
 #else
         __wt_err(session, EINVAL, "NVRAM block cache type requires libmemkind");
 #endif
-    } else if (blkcache->type == BLKCACHE_MIDAS) {
+    } else if (blkcache->type == BLKCACHE_ROSIN) {
         __rosin_free(session, ptr);
     }
 }
@@ -451,12 +451,12 @@ __wt_blkcache_put(
     WT_ERR(__wt_calloc(session, 1, sizeof(*blkcache_store) + addr_size, &blkcache_store));
     blkcache_store->data = data_ptr;
     blkcache_store->data_size = WT_STORE_SIZE(data->size);
-    if (blkcache->type == BLKCACHE_MIDAS) {
+    if (blkcache->type == BLKCACHE_ROSIN) {
         bool succ = false;
         object_ptr_t optr = (object_ptr_t)blkcache_store->data;
         cache_pool_t pool = rosin_get_global_cache_pool();
         succ = rosin_copy_to_soft(pool, optr, data->data, data->size, 0);
-        // MIDAS_PRINTF("cache put data %p size %lu\n", optr, data->size);
+        // ROSIN_PRINTF("cache put data %p size %lu\n", optr, data->size);
         if (!succ) {
             goto err;
         }
@@ -612,7 +612,7 @@ __blkcache_init(WT_SESSION_IMPL *session, size_t cache_size, u_int hash_size, u_
         (void)nvram_device_path;
         WT_RET_MSG(session, EINVAL, "NVRAM block cache type requires libmemkind");
 #endif
-    } else if (type == BLKCACHE_MIDAS) {
+    } else if (type == BLKCACHE_ROSIN) {
         // init rosin runtime
         rosin_runtime_init(session);
     }
@@ -637,7 +637,7 @@ __blkcache_init(WT_SESSION_IMPL *session, size_t cache_size, u_int hash_size, u_
       "block cache initialized: type=%s, size=%" WT_SIZET_FMT " path=%s",
       (type == BLKCACHE_NVRAM)   ? "nvram" :
         (type == BLKCACHE_DRAM)  ? "dram" :
-        (type == BLKCACHE_MIDAS) ? "rosin" :
+        (type == BLKCACHE_ROSIN) ? "rosin" :
                                    "unconfigured",
       cache_size, (blkcache->nvram_device_path == NULL) ? "--" : blkcache->nvram_device_path);
 
@@ -706,7 +706,7 @@ __wt_blkcache_destroy(WT_SESSION_IMPL *session)
         __wt_free(session, blkcache->nvram_device_path);
     }
 #endif
-    if (blkcache->type == BLKCACHE_MIDAS) {
+    if (blkcache->type == BLKCACHE_ROSIN) {
         // TODO: destory rosin runtime
         rosin_runtime_destroy(session);
     }
@@ -813,8 +813,8 @@ __wt_blkcache_setup(WT_SESSION_IMPL *session, const char *cfg[], bool reconfig)
         WT_RET_MSG(session, EINVAL, "NVRAM block cache requires libmemkind");
 #endif
     } else if (WT_STRING_MATCH("rosin", cval.str, cval.len) ||
-      WT_STRING_MATCH("MIDAS", cval.str, cval.len)) {
-        cache_type = BLKCACHE_MIDAS;
+      WT_STRING_MATCH("ROSIN", cval.str, cval.len)) {
+        cache_type = BLKCACHE_ROSIN;
     } else
         WT_RET_MSG(session, EINVAL, "Invalid block cache type");
 

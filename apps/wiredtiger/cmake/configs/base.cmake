@@ -9,7 +9,7 @@ set(default_enable_snappy OFF)
 set(default_enable_zlib OFF)
 set(default_enable_zstd OFF)
 set(default_enable_tcmalloc ${HAVE_LIBTCMALLOC})
-set(default_enable_rosin ${HAVE_LIBMIDAS})
+set(default_enable_rosin ${HAVE_LIBROSIN})
 set(default_enable_debug_info ON)
 set(default_enable_static ON)
 set(default_enable_shared OFF)
@@ -263,10 +263,10 @@ config_bool(
 )
 
 config_bool(
-    ENABLE_MIDAS
+    ENABLE_ROSIN
     "Use Rosin as the internal cache manager"
     DEFAULT ${default_enable_rosin}
-    DEPENDS "HAVE_LIBMIDAS"
+    DEPENDS "HAVE_LIBROSIN"
     # Specifically throw a fatal error if a user tries to enable rosin without
     # actually having the library available (as opposed to silently defaulting to OFF).
     DEPENDS_ERROR ON "Failed to find rosin library"

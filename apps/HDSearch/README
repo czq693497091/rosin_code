@@ -16,7 +16,7 @@ The script will create a `data/` directory and prepare the ImageNet dataset.
 Then we can launch Rosin coordinator (if it has not been launched yet):
 
 ```bash
-cd $MIDAS_REPO_ROOT_PATH # replace it with the path to the repo root directory.
+cd $ROSIN_REPO_ROOT_PATH # replace it with the path to the repo root directory.
 ./scripts/run_daemon.sh
 ```
 

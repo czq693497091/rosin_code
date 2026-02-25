@@ -130,7 +130,7 @@ function(create_test_executable target)
         target_link_libraries(${target} wt::wiredtiger wt::tcmalloc)
     endif()
 
-    if(ENABLE_MIDAS)
+    if(ENABLE_ROSIN)
         # Order matters on linking as WT lib depends on rosin when enabled.
         target_link_libraries(${target} wt::rosin)
     endif()

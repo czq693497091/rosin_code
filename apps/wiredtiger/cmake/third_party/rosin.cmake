@@ -1,9 +1,9 @@
-if(NOT HAVE_LIBMIDAS)
+if(NOT HAVE_LIBROSIN)
     # We can't construct a rosin library target.
     return()
 endif()
 
-if (NOT ENABLE_MIDAS)
+if (NOT ENABLE_ROSIN)
   # We don't want to construct a rosin library target.
   return()
 endif()
@@ -18,11 +18,11 @@ endif()
 # with an IMPORTED target (which allows CMake to issue a diagnostic message if the library wasn't found).
 add_library(wt::rosin SHARED IMPORTED GLOBAL)
 set_target_properties(wt::rosin PROPERTIES
-    IMPORTED_LOCATION ${HAVE_LIBMIDAS}
+    IMPORTED_LOCATION ${HAVE_LIBROSIN}
 )
-if (HAVE_LIBMIDAS_INCLUDES)
+if (HAVE_LIBROSIN_INCLUDES)
     set_target_properties(wt::rosin PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES ${HAVE_LIBMIDAS_INCLUDES}
+        INTERFACE_INCLUDE_DIRECTORIES ${HAVE_LIBROSIN_INCLUDES}
     )
 endif()
 

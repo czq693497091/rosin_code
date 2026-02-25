@@ -16,7 +16,7 @@ __rosin_malloc(WT_SESSION_IMPL *session, size_t bytes_to_allocate, void *retp)
         usleep(1000); // sleep 1ms
         retry++;
         if (retry > 20) {
-            MIDAS_PRINTF("session %p: memory allocation of %" WT_SIZET_FMT " bytes failed", session,
+            ROSIN_PRINTF("session %p: memory allocation of %" WT_SIZET_FMT " bytes failed", session,
               bytes_to_allocate);
             retry = 0;
         }
@@ -34,7 +34,7 @@ __rosin_free_int(WT_SESSION_IMPL *session, const void *p_arg)
     cache_pool_t pool = rosin_get_global_cache_pool();
     if (!rosin_free_soft(pool, optr)) {
         if (false)
-            MIDAS_PRINTF("session %p: memory free of %p failed, errno %d\n", (void *)optr, session,
+            ROSIN_PRINTF("session %p: memory free of %p failed, errno %d\n", (void *)optr, session,
               __wt_errno());
     }
 }

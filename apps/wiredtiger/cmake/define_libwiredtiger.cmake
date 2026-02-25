@@ -72,7 +72,7 @@ macro(define_wiredtiger_library target type)
     if(ENABLE_MEMKIND)
         target_link_libraries(${target} PRIVATE wt::memkind)
     endif()
-    if(ENABLE_MIDAS)
+    if(ENABLE_ROSIN)
         target_link_libraries(${target} PRIVATE wt::rosin)
     endif()
 

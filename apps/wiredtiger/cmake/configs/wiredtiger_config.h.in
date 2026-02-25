@@ -73,10 +73,10 @@
 #cmakedefine ENABLE_MEMKIND 1
 
 /* Define to 1 if you have the `rosin' library (-lrosin). */
-#cmakedefine HAVE_LIBMIDAS 1
+#cmakedefine HAVE_LIBROSIN 1
 
 /* Define to 1 if the user has explicitly enable rosin builds. */
-#cmakedefine ENABLE_MIDAS 1
+#cmakedefine ENABLE_ROSIN 1
 
 /* Define to 1 if you have the `pthread' library (-lpthread). */
 #cmakedefine HAVE_LIBPTHREAD 1

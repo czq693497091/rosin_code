@@ -6,7 +6,7 @@
 
 ## Compile
 1. Compile Rosin library and its c bindings.
-2. Edit `MIDAS_PATH` in `build.sh` to the location to Rosin codebase.
+2. Edit `ROSIN_PATH` in `build.sh` to the location to Rosin codebase.
 3. `./build.sh`
 
 ## Run

@@ -1,5 +1,5 @@
-#ifndef __MIDAS_CACHE_POOL_H
-#define __MIDAS_CACHE_POOL_H
+#ifndef __ROSIN_CACHE_POOL_H
+#define __ROSIN_CACHE_POOL_H
 
 #include "wt_internal.h"
 
@@ -14,4 +14,4 @@ struct RosinConstructArg {
 
 int __construct_from_disk(void *arg);
 
-#endif // __MIDAS_CACHE_POOL_H
+#endif // __ROSIN_CACHE_POOL_H

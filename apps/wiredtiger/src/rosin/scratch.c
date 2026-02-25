@@ -30,8 +30,8 @@ __rosin_buf_grow_worker(WT_SESSION_IMPL *session, WT_ITEM *buf, size_t size)
      * Take the offset of the data pointer in the buffer when calculating the size
      * needed, overflow items use the data pointer to skip the leading data block page header
      */
-    WT_ASSERT(session, !MIDAS_DATA_IN_ITEM(buf));
-    if (MIDAS_DATA_IN_ITEM(buf)) { // impossible
+    WT_ASSERT(session, !ROSIN_DATA_IN_ITEM(buf));
+    if (ROSIN_DATA_IN_ITEM(buf)) { // impossible
         offset = WT_PTRDIFF(buf->data, buf->mem);
         size += offset;
         copy_data = false;
@@ -62,7 +62,7 @@ __rosin_buf_grow_worker(WT_SESSION_IMPL *session, WT_ITEM *buf, size_t size)
         const object_ptr_t optr = (const object_ptr_t)buf->data;
         cache_pool_t pool = rosin_get_global_cache_pool();
         WT_ASSERT(session, buf->size <= buf->memsize);
-        // MIDAS_PRINTF("cache get data %p size %lu\n", optr, buf->size);
+        // ROSIN_PRINTF("cache get data %p size %lu\n", optr, buf->size);
         if (!rosin_copy_from_soft(pool, buf->mem, optr, buf->size, 0)) {
             __wt_free(session, buf->mem);
             buf->mem = NULL;

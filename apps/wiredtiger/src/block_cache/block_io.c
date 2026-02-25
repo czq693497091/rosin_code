@@ -75,7 +75,7 @@ __construct_from_disk(void *arg)
     uint64_t miss_cycles_stt, miss_cycles_end;
     cache_pool_t pool = rosin_get_global_cache_pool();
     if (!pool) {
-        MIDAS_PRINT("Failed to get a Rosin cache pool!\n");
+        ROSIN_PRINT("Failed to get a Rosin cache pool!\n");
     }
 
     blkcache = &S2C(session)->blkcache;
@@ -114,7 +114,7 @@ __construct_from_disk(void *arg)
      * block-cache blocks are never encrypted.
      */
     dsk = ip->data;
-    if (!blkcache_found || (blkcache->type != BLKCACHE_DRAM && blkcache->type != BLKCACHE_MIDAS)) {
+    if (!blkcache_found || (blkcache->type != BLKCACHE_DRAM && blkcache->type != BLKCACHE_ROSIN)) {
         if (F_ISSET(dsk, WT_PAGE_ENCRYPTED)) {
             if (encryptor == NULL || encryptor->decrypt == NULL)
                 WT_ERR(__blkcache_read_corrupt(session, WT_ERROR, addr, addr_size,
@@ -170,7 +170,7 @@ __wt_blkcache_read(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *addr, 
     struct RosinConstructArg arg;
     cache_pool_t pool = rosin_get_global_cache_pool();
     if (!pool) {
-        MIDAS_PRINT("Failed to get a Rosin cache pool!\n");
+        ROSIN_PRINT("Failed to get a Rosin cache pool!\n");
     }
 
     blkcache = &S2C(session)->blkcache;
@@ -206,7 +206,7 @@ __wt_blkcache_read(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *addr, 
         __wt_blkcache_get(session, addr, addr_size, &blkcache_item, &found, &skip_cache_put);
         if (found) {
             blkcache_found = true;
-            if (blkcache->type == BLKCACHE_MIDAS) {
+            if (blkcache->type == BLKCACHE_ROSIN) {
                 // Rosin: snapshot ip and buf
                 const void *ip_data_snap = ip->data;
                 size_t ip_size_snap = ip->size;
@@ -264,7 +264,7 @@ __wt_blkcache_read(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *addr, 
     arg.addr_size = addr_size;
     arg.found = found;
     arg.blkcache_found = blkcache_found;
-    if (blkcache->type == BLKCACHE_MIDAS) {
+    if (blkcache->type == BLKCACHE_ROSIN) {
         // WT_ERR(rosin_pool_construct(pool, &arg)); /* Read the block. */
         WT_ERR(__construct_from_disk(&arg)); /* Read the block. */
     } else {
@@ -364,7 +364,7 @@ __wt_blkcache_read_orig(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *a
     uint64_t miss_cycles_stt, miss_cycles_end;
     cache_pool_t pool = rosin_get_global_cache_pool();
     if (!pool) {
-        MIDAS_PRINT("Failed to get a Rosin cache pool!\n");
+        ROSIN_PRINT("Failed to get a Rosin cache pool!\n");
     }
 
     blkcache = &S2C(session)->blkcache;
@@ -400,7 +400,7 @@ __wt_blkcache_read_orig(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *a
         __wt_blkcache_get(session, addr, addr_size, &blkcache_item, &found, &skip_cache_put);
         if (found) {
             blkcache_found = true;
-            if (blkcache->type == BLKCACHE_MIDAS) {
+            if (blkcache->type == BLKCACHE_ROSIN) {
                 // Rosin: snapshot ip and buf
                 const void *ip_data_snap = ip->data;
                 size_t ip_size_snap = ip->size;
@@ -480,7 +480,7 @@ __wt_blkcache_read_orig(WT_SESSION_IMPL *session, WT_ITEM *buf, const uint8_t *a
      * block-cache blocks are never encrypted.
      */
     dsk = ip->data;
-    if (!blkcache_found || (blkcache->type != BLKCACHE_DRAM && blkcache->type != BLKCACHE_MIDAS)) {
+    if (!blkcache_found || (blkcache->type != BLKCACHE_DRAM && blkcache->type != BLKCACHE_ROSIN)) {
         if (F_ISSET(dsk, WT_PAGE_ENCRYPTED)) {
             if (encryptor == NULL || encryptor->decrypt == NULL)
                 WT_ERR(__blkcache_read_corrupt(session, WT_ERROR, addr, addr_size,
