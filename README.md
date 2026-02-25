@@ -1,8 +1,6 @@
 # Rosin
 
-
 The code repository for Rosin. 
-
 
 ## Getting Started
 
@@ -16,11 +14,13 @@ Rosin is developed in C++ and requires compilers with C++ 17 support (`std=c++1z
 * gcc (>= 11)
 * g++ (>= 11)
 * Boost (>= 1.79.0)
+* RDMA support (mlx5+)
 
 ### Poco installation
 ```bash
 sudo apt-get update
 sudo apt-get install build-essential cmake git libssl-dev
+sudo apt install rdma-core infiniband-diags ibverbs-utils
 git clone https://github.com/pocoproject/poco.git
 cd poco
 mkdir cmake-build
@@ -58,24 +58,39 @@ cd apps/
 ```
 
 ### Run
-Before running any application, one needs to start the Rosin coordinator on the host machine. The coordinator is responsible for managing the memory allocation and coordinate all running applications.
+Before running any application, one needs to start the Rosin coordinator on the compute machine and a memory server on the server machine. The coordinator is responsible for managing the memory allocation and coordinate all running applications. The memory server is for the DM.
+
+In our code, the ip addr for memory server is `100.100.30.193` and its RDMA address is `10.0.0.3`. If want to reproduce the results the demo in your own environment, please change the ip addr to your own server ip addr.
 
 ```bash
-./scripts/run_daemon.sh
+./transmit_server.sh # send the memory server binary to the server machine
+
+# on the memory server machine
+./server_main
+sudo cat /sys/kernel/mm/transparent_hugepage/enabled
+sudo echo always > /sys/kernel/mm/transparent_hugepage/enabled
+sudo echo 4096 > /proc/sys/vm/nr_hugepages
+
+# on the compute machine
+./scripts/run_daemon.sh 
+sudo cat /sys/kernel/mm/transparent_hugepage/enabled
+sudo echo always > /sys/kernel/mm/transparent_hugepage/enabled
+sudo echo 4096 > /proc/sys/vm/nr_hugepages
 # Example terminal outputs:
 # [kInfo]: Daemon starts listening...
 ```
-By default, the Rosin coordinator is configured to utilize all available memory on the server. This is recommended because it maximized the utility for applications. However, for users who wish to manage system resources more conservatively, there is an option to set a hard limit on the maximum memory capacity that Rosin can harvest:
+By default, the Rosin coordinator is configured to utilize all available memory on the compute and memory server. This is recommended because it maximized the utility for applications. However, for users who wish to manage system resources more conservatively, there is an option to set a hard limit on the maximum memory capacity that Rosin can harvest:
+
 ```bash
-./scripts/set_memory_limit.sh <memory limit in MB>
+# compute server
+./scripts/set_memory_limit.sh <memory limit in MB> # set the local memory limit
+./scripts/set_far_mem_limit.sh <memory limit in MB> # set the far memory limit
 ```
 
-With the Rosin coordinator running, users can launch applications and take advantage of soft state. Below is an example of how to start a storage server application ported to work with Rosin:
 ```bash
-cd apps/storage
-./setup_disk.sh  # Setup the disk to be served.
-./storage_server
+
 ```
+
 Users can run more applications following a similar process.
 
 ## Repo Structure

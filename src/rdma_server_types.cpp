@@ -2,7 +2,7 @@
 
 namespace rosin {
 
-static const std::string kDefaultServer = "10.0.0.3";
+static const std::string kDefaultServer = "10.0.0.3"; // RDMA server address
 constexpr static uint16_t kDefaultListenPort = 1234;
 constexpr static uint32_t kDefaultNumConns = (1 << 10);
 constexpr static auto kContAllocDelay = std::chrono::microseconds(100);
