@@ -96,9 +96,11 @@ make -j
 ./build/softptr_read_far_small # run the test demo
 ```
 
-- For more complex applications, we do the experiment in ./apps/synthetic-exp-hashmap
-- The evaluation result is shown in ./evaluation/visualize/figs
+For more complex applications, we do the experiment in ./apps/synthetic-exp-hashmap
 
+# Evaluation
+
+The evaluation result and the visualization are shown in ./evaluation/visualize/analyze.ipynb
 
 
 ## Repo Structure
