@@ -85,13 +85,21 @@ By default, the Rosin coordinator is configured to utilize all available memory 
 # compute server
 ./scripts/set_memory_limit.sh <memory limit in MB> # set the local memory limit
 ./scripts/set_far_mem_limit.sh <memory limit in MB> # set the far memory limit
+
+# We set 2048MB for both local and far memory limit.
 ```
 
+After start the memory server and the Rosin coordinator, users can run applications. Here we use a test demo to show.
 ```bash
-
+cd ./exp/softptr_cost
+make -j
+./build/softptr_read_far_small # run the test demo
 ```
 
-Users can run more applications following a similar process.
+- For more complex applications, we do the experiment in ./apps/synthetic-exp-hashmap
+- The evaluation result is shown in ./evaluation/visualize/figs
+
+
 
 ## Repo Structure
 
@@ -111,4 +119,5 @@ Github Repo Root
 ├── scripts     # Scripts to faciliate developing and using Rosin.
 ├── src         # Rosin source code.
 └── test        # Unit tests for individual Rosin components.
+└── evaluation  # The evaluation results in the paper
 ```

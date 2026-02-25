@@ -51,3 +51,14 @@ bin/*
 
 # TodoList
 todolist.md
+
+*.log
+*.pdf
+*.zip
+*.docx
+*.DS_Store
+*.svg
+*.pptx
+分离式软内存专利材料
+*.png
+data_update.ipynb

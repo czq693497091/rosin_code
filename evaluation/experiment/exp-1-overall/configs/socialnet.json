@@ -1,0 +1,18 @@
+{
+    "name": "socialnet",
+    "num_thds": 20,
+    "init_local_mem_size": 12.2,
+    "init_far_mem_size": 4,
+    "peak_memory_size": 12.2,
+    "obj_size": 10240,
+    "target_kops": 36,
+    "duration": 1200,
+    "warmup": 100,
+    "miss": 10,
+    "recon_cost": -1,
+    "recon_cost_min": 99,
+    "recon_cost_max": 3228,
+    "compute_cost": -1,
+    "compute_cost_min": 100,
+    "compute_cost_max": 1000
+}
