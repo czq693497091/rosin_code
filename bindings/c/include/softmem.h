@@ -1,5 +1,5 @@
-#ifndef __MIDAS_SOFTMEM_H
-#define __MIDAS_SOFTMEM_H
+#ifndef __ROSIN_SOFTMEM_H
+#define __ROSIN_SOFTMEM_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,4 +30,4 @@ extern StorageType rosin_soft_ptr_get_st(const object_ptr_t optr);
 }
 #endif
 
-#endif // __MIDAS_SOFTMEM_H
+#endif // __ROSIN_SOFTMEM_H

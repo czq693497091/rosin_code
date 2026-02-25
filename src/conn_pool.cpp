@@ -22,7 +22,7 @@ void* pack_vector(const std::vector<uint64_t>& data) {
 
 RDMAConnPool::RDMAConnPool() {}
 RDMAConnPool::~RDMAConnPool() {
-  MIDAS_LOG_PRINTF(kDebug, "data clinet disconnect over and start client disconnect\n");
+  ROSIN_LOG_PRINTF(kDebug, "data clinet disconnect over and start client disconnect\n");
   while (!client_freelist.empty()) {
     auto client = client_freelist.front();
     client_freelist.pop_front();
@@ -34,13 +34,13 @@ RDMAConnPool::~RDMAConnPool() {
     rdma_disconnect(conn->id);
     client->on_disconnect(conn->id);
   }
-  MIDAS_LOG_PRINTF(kDebug, "daemon clinet disconnect over\n");
+  ROSIN_LOG_PRINTF(kDebug, "daemon clinet disconnect over\n");
  }
 
 
 std::shared_ptr<RDMAClient> RDMAConnPool::pop_client() {
   std::unique_lock<std::mutex> ul(mtx_);
-  MIDAS_LOG_PRINTF(kDebug, "pop_client\n");
+  ROSIN_LOG_PRINTF(kDebug, "pop_client\n");
 
   if (UNLIKELY(client_freelist.empty())) {
     auto client = std::make_shared<RDMAClient>();
@@ -56,7 +56,7 @@ std::shared_ptr<RDMAClient> RDMAConnPool::pop_client() {
 
 void RDMAConnPool::push_client(
     std::shared_ptr<RDMAClient> client) {
-  MIDAS_LOG_PRINTF(kDebug, "push_client\n");
+  ROSIN_LOG_PRINTF(kDebug, "push_client\n");
   std::unique_lock<std::mutex> ul(mtx_);
   client_freelist.push_back(client);
 }
@@ -88,11 +88,11 @@ std::shared_ptr<ConnContext> get_conncontext(bool is_lazy) {
 }
 
 void CXLConnContext::alloc(uint64_t* addr, uint32_t* rkey) {
-  MIDAS_LOG_PRINTF(kError, "alloc not implemented yet.");
+  ROSIN_LOG_PRINTF(kError, "alloc not implemented yet.");
 }
 
 void CXLConnContext::free(uint64_t addr) {
-  MIDAS_LOG_PRINTF(kError, "alloc not implemented yet.");
+  ROSIN_LOG_PRINTF(kError, "alloc not implemented yet.");
 }
 
 bool CXLConnContext::read(void* dst,
@@ -107,7 +107,7 @@ bool CXLConnContext::read(int n,
                           uint64_t addr,
                           size_t size[],
                           int64_t offset[]) {
-  MIDAS_LOG_PRINTF(kError, "batch read not implemented yet.");
+  ROSIN_LOG_PRINTF(kError, "batch read not implemented yet.");
   return true;
 }
 
@@ -123,12 +123,12 @@ bool CXLConnContext::write(int n,
                            uint64_t addr,
                            size_t size[],
                            int64_t offset[]) {
-  MIDAS_LOG_PRINTF(kError, "batch write not implemented yet.");
+  ROSIN_LOG_PRINTF(kError, "batch write not implemented yet.");
   return true;
 }
 
 // void RDMAConnContext::alloc(uint64_t* addr, uint32_t* rkey) {
-//   MIDAS_LOG_PRINTF(kDebug, "RDMA alloc\n");
+//   ROSIN_LOG_PRINTF(kDebug, "RDMA alloc\n");
 //   // auto client = client.get();
 
 //   if (!client)
@@ -156,7 +156,7 @@ bool CXLConnContext::write(int n,
 // }
 
 void RDMAConnContext::alloc(uint64_t* addr, uint32_t* rkey) {
-  MIDAS_LOG_PRINTF(kDebug, "RDMA alloc\n");
+  ROSIN_LOG_PRINTF(kDebug, "RDMA alloc\n");
   // auto client = client.get();
 
   if (!client)
@@ -191,7 +191,7 @@ void RDMAConnContext::disconnect() {
 //   RDMAConnection* conn = client->_conn;
 //   conn->send_msg->stats = RDMA_FREE;
 //   conn->rdma_local_mr->addr = (void*)addr;
-//   MIDAS_LOG_PRINTF(kDebug, "start free\n");
+//   ROSIN_LOG_PRINTF(kDebug, "start free\n");
 
 //   std::promise<bool> promise;
 //   std::future<bool> future = promise.get_future();
@@ -199,8 +199,8 @@ void RDMAConnContext::disconnect() {
 
 //   client->send_mr(conn);
 //   bool succ = future.get();
-//   if (succ)  MIDAS_LOG_PRINTF(kDebug, "free success\n");
-//   else MIDAS_LOG_PRINTF(kDebug, "free failed\n");
+//   if (succ)  ROSIN_LOG_PRINTF(kDebug, "free success\n");
+//   else ROSIN_LOG_PRINTF(kDebug, "free failed\n");
 // }
 
 void RDMAConnContext::free(const uint64_t addr) {
@@ -211,11 +211,11 @@ void RDMAConnContext::free(const uint64_t addr) {
   RDMAConnection* conn = client->_conn;
   conn->send_msg->stats = RDMA_FREE;
   conn->rdma_local_mr->addr = (void*)addr;
-  MIDAS_LOG_PRINTF(kDebug, "start free\n");
+  ROSIN_LOG_PRINTF(kDebug, "start free\n");
   client->send_mr(conn);
   QueueMessage msg;
   client->msg_q[RDMA_FREE].dequeue(msg);
-  MIDAS_LOG_PRINTF(kDebug, "free over\n");
+  ROSIN_LOG_PRINTF(kDebug, "free over\n");
 }
 
 
@@ -224,7 +224,7 @@ bool RDMAConnContext::read(int n,
                            uint64_t addr,
                            size_t size[],
                            int64_t offset[]) {
-  MIDAS_LOG_PRINTF(kInfo, "read(n) not implemented yet.");
+  ROSIN_LOG_PRINTF(kInfo, "read(n) not implemented yet.");
   return true;
 }
 
@@ -238,11 +238,11 @@ bool RDMAConnContext::read(int n,
 //   auto high = addr >> kHugePageShift;
 //   auto rkey = chunk_map[high];
 //   RDMAConnection* conn = client->_conn;
-//   MIDAS_LOG_PRINTF(kDebug, "write addr: %p, rkey: %u, size: %lu, high: %lu\n",
+//   ROSIN_LOG_PRINTF(kDebug, "write addr: %p, rkey: %u, size: %lu, high: %lu\n",
 //                    (void*)addr, rkey, size, high);
 
 //   memcpy(conn->rdma_local_region, src, size);
-//   MIDAS_LOG_PRINTF(kDebug, "conn->rdma_local_region: %p, mr: %p, first data: %d\n",
+//   ROSIN_LOG_PRINTF(kDebug, "conn->rdma_local_region: %p, mr: %p, first data: %d\n",
 //                    conn->rdma_local_region, conn->rdma_local_mr, *(int*)conn->rdma_local_region);
 //   std::promise<bool> promise;
 //   std::future<bool> future = promise.get_future();
@@ -268,21 +268,21 @@ bool RDMAConnContext::write(const void* src,
 
   RDMAConnection* conn = client->_conn;
   
-  MIDAS_LOG_PRINTF(kDebug, "write addr: %p, rkey: %u, size: %lu, high: %lu\n",
+  ROSIN_LOG_PRINTF(kDebug, "write addr: %p, rkey: %u, size: %lu, high: %lu\n",
                    (void*)addr, rkey, size, high);
 
   memcpy(conn->rdma_local_region, src, size);
-  MIDAS_LOG_PRINTF(kDebug, "conn->rdma_local_region: %p, mr: %p, first data: %d\n",
+  ROSIN_LOG_PRINTF(kDebug, "conn->rdma_local_region: %p, mr: %p, first data: %d\n",
                    conn->rdma_local_region, conn->rdma_local_mr, *(int*)conn->rdma_local_region);
   client->send_data(conn, IBV_WR_RDMA_WRITE, addr, rkey, size);
   
   QueueMessage msg;
   client->msg_q[RDMA_WRITE].dequeue(msg);
   if (msg.data) {
-    MIDAS_LOG_PRINTF(kDebug, "rdma write ok\n");
+    ROSIN_LOG_PRINTF(kDebug, "rdma write ok\n");
     return true;
   } else
-    MIDAS_LOG_PRINTF(kError ,"rdma write failed, addr: %p, rkey: %u\n", (void*) addr, rkey);
+    ROSIN_LOG_PRINTF(kError ,"rdma write failed, addr: %p, rkey: %u\n", (void*) addr, rkey);
     return false;
 }
 
@@ -292,7 +292,7 @@ bool RDMAConnContext::write(int n,
                             uint64_t addr,
                             size_t size[],
                             int64_t offset[]) {
-  MIDAS_LOG_PRINTF(kInfo, "write(n) not implemented yet.");
+  ROSIN_LOG_PRINTF(kInfo, "write(n) not implemented yet.");
   return true;
 }
 
@@ -350,12 +350,12 @@ bool RDMAConnContext::read(void* dst,
   // auto d1 = std::chrono::duration_cast<std::chrono::microseconds>(
   //     client->d_on_comp - s1);
   // auto d2 = std::chrono::duration_cast<std::chrono::microseconds>(s3 - s2);
-  // MIDAS_LOG_PRINTF(kInfo, "d1: %d, d2: %d\n", d1.count(), d2.count());
+  // ROSIN_LOG_PRINTF(kInfo, "d1: %d, d2: %d\n", d1.count(), d2.count());
   if (msg.data) {
     memcpy(dst, msg.data, size);
     return true;
   } else {
-    // MIDAS_LOG_PRINTF(kInfo, "RDMA read failed: addr: %lu, rkey: %u\n", addr, rkey);
+    // ROSIN_LOG_PRINTF(kInfo, "RDMA read failed: addr: %lu, rkey: %u\n", addr, rkey);
     return false;
   }
 }
@@ -390,8 +390,8 @@ bool RDMAConnContext::read(void* dst,
 
 //   client->send_mr(conn);
 //   bool succ = future.get();
-//   if (succ) MIDAS_LOG_PRINTF(kDebug, "Offload success\n");
-//   else MIDAS_LOG_PRINTF(kDebug, "Offload failed\n");
+//   if (succ) ROSIN_LOG_PRINTF(kDebug, "Offload success\n");
+//   else ROSIN_LOG_PRINTF(kDebug, "Offload failed\n");
 // }
 
 void RDMAConnContext::offload(std::vector<uint64_t>& plan) {
@@ -411,14 +411,14 @@ void RDMAConnContext::offload(std::vector<uint64_t>& plan) {
     std::unique_lock<std::mutex> ul(mtx_);
     chunk_map[addr >> kHugePageShift] = rkey;
     ul.unlock();
-    MIDAS_LOG_PRINTF(kInfo, "alloc the offload buffer, addr: %p, rkey: %u\n", (void*)addr, rkey);
+    ROSIN_LOG_PRINTF(kInfo, "alloc the offload buffer, addr: %p, rkey: %u\n", (void*)addr, rkey);
   }
   void* buffer = pack_vector(plan);
 
   bool write_result = write(buffer, client->offload_buffer, plan_size_in_bytes, 0);
   std::free(buffer);
   // if (!write_result) {
-  //   MIDAS_LOG_PRINTF(kError, "RDMA write in offload pharse failed!\n");
+  //   ROSIN_LOG_PRINTF(kError, "RDMA write in offload pharse failed!\n");
   //   return;
   // }
 
@@ -430,15 +430,15 @@ void RDMAConnContext::offload(std::vector<uint64_t>& plan) {
   client->send_mr(conn);
   client->msg_q[RDMA_OFFLOAD].dequeue(msg);
   if (!msg.data) {
-    MIDAS_LOG_PRINTF(kInfo, "Offload failed result, addr: %ld, rkey: %u, len bytes: %ld\n", addr, rkey, plan_size_in_bytes);
+    ROSIN_LOG_PRINTF(kInfo, "Offload failed result, addr: %ld, rkey: %u, len bytes: %ld\n", addr, rkey, plan_size_in_bytes);
   }
   else {
-    MIDAS_LOG_PRINTF(kDebug, "Offload success!\n");
+    ROSIN_LOG_PRINTF(kDebug, "Offload success!\n");
   }
 
   // while(!client->offload_flag) {}
-  // if (client->offload_flag == 1) MIDAS_LOG_PRINTF(kInfo, "Offload success!\n");
-  // else if (client->offload_flag == 2) MIDAS_LOG_PRINTF(kInfo, "Context offload fail!\n");
+  // if (client->offload_flag == 1) ROSIN_LOG_PRINTF(kInfo, "Offload success!\n");
+  // else if (client->offload_flag == 2) ROSIN_LOG_PRINTF(kInfo, "Context offload fail!\n");
 }
 
 std::unordered_map<uint64_t, uint32_t> RDMAConnContext::chunk_map;

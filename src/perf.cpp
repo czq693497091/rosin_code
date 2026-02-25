@@ -156,11 +156,11 @@ void Perf::run(uint32_t num_threads,
   std::vector<PerfRequestWithTime> all_warmup_reqs[num_threads];
   std::vector<PerfRequestWithTime> all_perf_reqs[num_threads];
 
-  MIDAS_LOG(kInfo) << "Start generating requests...";
+  ROSIN_LOG(kInfo) << "Start generating requests...";
   gen_reqs(all_warmup_reqs, num_threads, target_kops, warmup_us);
   gen_reqs(all_perf_reqs, num_threads, target_kops, duration_us);
 
-  MIDAS_LOG(kInfo) << "Start warm up...";
+  ROSIN_LOG(kInfo) << "Start warm up...";
   benchmark(all_warmup_reqs, num_threads, miss_ddl_thresh_us);
 
   bool stop = false;
@@ -182,7 +182,7 @@ void Perf::run(uint32_t num_threads,
     });
   }
 
-  MIDAS_LOG(kInfo) << "Start perf test...";
+  ROSIN_LOG(kInfo) << "Start perf test...";
   start_perf_time = std::chrono::high_resolution_clock::now();
   dump_perf_start();
 
@@ -350,7 +350,7 @@ const std::vector<Trace>& Perf::get_traces() const {
 
 void Perf::report_tput(uint64_t duration_us) {
   float tput = succ_ops * 1000.0 / duration_us;
-  MIDAS_LOG(kInfo) << "Tput: " << tput << " Kops";
+  ROSIN_LOG(kInfo) << "Tput: " << tput << " Kops";
   tputs_.emplace_back(tput);
   succ_ops = 0;
 }
@@ -372,8 +372,8 @@ void Perf::record_mem() {
 void Perf::dump_perf_start() {
   std::ofstream perf_start_file(name + "_perf_start.txt");
   std::chrono::duration<double> duration = start_perf_time - init_time;
-  MIDAS_LOG(kInfo) << "duration: " << duration.count();
-  // MIDAS_LOG_PRINTF(kInfo, "duration: %lf\n", duration.count());
+  ROSIN_LOG(kInfo) << "duration: " << duration.count();
+  // ROSIN_LOG_PRINTF(kInfo, "duration: %lf\n", duration.count());
   perf_start_file << (int)duration.count();
   perf_start_file.close();
 }

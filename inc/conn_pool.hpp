@@ -14,7 +14,7 @@
 namespace rosin {
 using SocketFd = int32_t;
 
-static constexpr char kDefaultIP[] = "192.168.11.118";
+static constexpr char kDefaultIP[] = "10.0.0.3";
 // static constexpr char kDefaultIP[] = "127.0.0.1";
 static constexpr uint16_t kDefaultPort = 1234;
 

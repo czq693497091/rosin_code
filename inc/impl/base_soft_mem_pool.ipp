@@ -67,7 +67,7 @@ inline void BaseSoftMemPool::inc_cache_miss() noexcept {
 // 所有的数据结构里都涉及到了这个API，就对Obj访问的时候就要调用这个函数
 inline void BaseSoftMemPool::inc_cache_victim_hit(
     ObjectPtr* optr_addr) noexcept {
-  // MIDAS_LOG_PRINTF(kInfo, "inc_cache_victim_hit\n");
+  // ROSIN_LOG_PRINTF(kInfo, "inc_cache_victim_hit\n");
   stats.victim_hits++;
   if (optr_addr)
     vcache_->get(optr_addr);
@@ -131,7 +131,7 @@ inline ResourceManager* BaseSoftMemPool::get_rmanager() const noexcept {
 
 // 这里其实应该默认分析全局的情况，即导入ALL_DRAM
 inline void BaseSoftMemPool::profile_stats(StatsMsg* msg) noexcept {
-  // MIDAS_LOG(kInfo) << "strategy: " << strategy_;
+  // ROSIN_LOG(kInfo) << "strategy: " << strategy_;
   auto curr_ts = Time::get_us_stt();
 
   auto hit_ratio = static_cast<float>(stats.hits) / (stats.hits + stats.misses);
@@ -202,9 +202,9 @@ inline void BaseSoftMemPool::profile_stats(StatsMsg* msg) noexcept {
     msg->vhits = victim_hits;
   }
 
-  // MIDAS_LOG(kInfo) << "stats.hits: " << stats.hits << ", stats.misses: " <<
+  // ROSIN_LOG(kInfo) << "stats.hits: " << stats.hits << ", stats.misses: " <<
   // stats.misses << ", stats.victim_hits: " << stats.victim_hits;
-  // MIDAS_LOG_PRINTF(kInfo, "hits: %ld, misses: %ld, victim_hits: %ld\n",stats.hits.load(), stats.misses.load(), stats.victim_hits.load());
+  // ROSIN_LOG_PRINTF(kInfo, "hits: %ld, misses: %ld, victim_hits: %ld\n",stats.hits.load(), stats.misses.load(), stats.victim_hits.load());
   if (stats.hits > 0 || stats.misses > 0 || stats.victim_hits > 0) {
     auto rmanager = get_rmanager();
     uint64_t num_region_in_use_far = 0;
@@ -215,7 +215,7 @@ inline void BaseSoftMemPool::profile_stats(StatsMsg* msg) noexcept {
 
       // if (num_region_in_use_far > 200) throw std::runtime_error("Terminating process...");
     }
-    MIDAS_LOG_PRINTF(
+    ROSIN_LOG_PRINTF(
         kInfo,
         "CachePool %s:\n"
         "\t   Region used: %ld/%ld, local: %ld/%ld, far: %ld/%ld\n"
@@ -245,7 +245,7 @@ inline void BaseSoftMemPool::profile_stats(StatsMsg* msg) noexcept {
   }
 
   // if (far_perf_gain < 0 && enable_far_memory) {
-  //   MIDAS_LOG_PRINTF(kInfo, "far perf gain < 0, unable the far memory for this application\n");
+  //   ROSIN_LOG_PRINTF(kInfo, "far perf gain < 0, unable the far memory for this application\n");
   //   update_far_limit(0);
   //   enable_far_memory = false;
   // }

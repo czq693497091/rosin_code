@@ -1,5 +1,5 @@
-#ifndef __MIDAS_UTILS_H__
-#define __MIDAS_UTILS_H__
+#ifndef __ROSIN_UTILS_H__
+#define __ROSIN_UTILS_H__
 
 #include <stdint.h>
 
@@ -24,4 +24,4 @@ static inline uint64_t get_cycles_end(void) {
   return rdtscp();
 }
 
-#endif // __MIDAS_UTILS_H__
+#endif // __ROSIN_UTILS_H__

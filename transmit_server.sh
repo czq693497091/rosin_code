@@ -1,1 +1,1 @@
-scp bin/server_main czq@192.168.11.118:/home/czq/
+scp bin/server_main czq@100.100.30.193:/home/czq/

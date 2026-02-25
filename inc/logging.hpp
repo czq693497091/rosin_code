@@ -58,10 +58,10 @@ private:
   LogVerbosity _verbose;
 };
 
-#define MIDAS_LOG(verbose)                                                     \
+#define ROSIN_LOG(verbose)                                                     \
   Logger(__FILE__, __func__, __LINE__, (verbose), #verbose)
 
-#define MIDAS_LOG_PRINTF(verbose, ...)                                         \
+#define ROSIN_LOG_PRINTF(verbose, ...)                                         \
   do {                                                                         \
     if ((verbose) <= kGlobalVerbose) {                                         \
       fprintf(stderr, "[%s](%s:%d, in %s()): ", (#verbose) + 1, __FILE__,      \
@@ -70,7 +70,7 @@ private:
     }                                                                          \
   } while (0)
 
-#define MIDAS_ABORT(...)                                                       \
+#define ROSIN_ABORT(...)                                                       \
   do {                                                                         \
     fprintf(stderr, "[Abort](%s:%d, in %s()): ", __FILE__, __LINE__,           \
             __func__);                                                         \

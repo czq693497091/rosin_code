@@ -1,5 +1,5 @@
-#ifndef __MIDAS_RESOURCE_MANAGER_H
-#define __MIDAS_RESOURCE_MANAGER_H
+#ifndef __ROSIN_RESOURCE_MANAGER_H
+#define __ROSIN_RESOURCE_MANAGER_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -13,4 +13,4 @@ resource_manager_t rosin_get_global_manager(void);
 }
 #endif
 
-#endif // __MIDAS_RESOURCE_MANAGER_H
+#endif // __ROSIN_RESOURCE_MANAGER_H

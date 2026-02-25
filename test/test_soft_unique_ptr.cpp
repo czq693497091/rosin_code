@@ -90,12 +90,12 @@ void test_int_write() {
       for (int j = 0; j < kNumObjs; j++) {
         auto ptr = pool->new_unique();
         int value = dist(mt);
-        // MIDAS_LOG_PRINTF(kDebug,"value: %d\n", value);
+        // ROSIN_LOG_PRINTF(kDebug,"value: %d\n", value);
         ptr.write(value);
         ptrs.push_back(std::move(ptr));
         written_vals.push_back(value);
         // printf("write over: %d\n", j);
-        // MIDAS_LOG_PRINTF(rosin::kDebug, "write over: %d\n", j);
+        // ROSIN_LOG_PRINTF(rosin::kDebug, "write over: %d\n", j);
       }
 
       printf("write over\n");

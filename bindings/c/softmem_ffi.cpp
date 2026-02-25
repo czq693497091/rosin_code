@@ -75,7 +75,7 @@ object_ptr_t rosin_alloc_soft(const cache_pool_t pool, size_t size) {
   // auto optr = new rosin::ObjectPtr();
   auto optr = rosin::ffi::alloc_optr();
   if (!optr) {
-    rosin::MIDAS_LOG(rosin::kError) << "Failed to allocate!";
+    rosin::ROSIN_LOG(rosin::kError) << "Failed to allocate!";
     return reinterpret_cast<object_ptr_t>(nullptr);
   }
   auto allocator = pool_->get_allocator();

@@ -1,5 +1,5 @@
-#ifndef __MIDAS_CACHE_MANAGER_H__
-#define __MIDAS_CACHE_MANAGER_H__
+#ifndef __ROSIN_CACHE_MANAGER_H__
+#define __ROSIN_CACHE_MANAGER_H__
 
 #include <stdbool.h>
 
@@ -39,4 +39,4 @@ void rosin_record_miss_penalty(cache_pool_t pool, uint64_t cycles,
 }
 #endif
 
-#endif // __MIDAS_CACHE_MANAGER_H__
+#endif // __ROSIN_CACHE_MANAGER_H__

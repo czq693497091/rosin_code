@@ -169,7 +169,7 @@ inline void ResourceManager::prof_alloc_tput_(StorageType st) {
     st_stats.alloc_tput = alloc_tput;
     st_stats.prev_time = time;
     st_stats.prev_alloced = st_stats.nr_alloced;
-    MIDAS_LOG(kDebug) << ST_MAP[st] << " Allocation Tput: " << alloc_tput;
+    ROSIN_LOG(kDebug) << ST_MAP[st] << " Allocation Tput: " << alloc_tput;
   }
 
   if (st_stats.accum_evac_dur > 1e-6 &&
@@ -177,7 +177,7 @@ inline void ResourceManager::prof_alloc_tput_(StorageType st) {
     st_stats.reclaim_tput =
         st_stats.accum_nr_reclaimed / st_stats.accum_evac_dur;
     st_stats.reclaim_dur = st_stats.accum_evac_dur / st_stats.evac_cnt;
-    MIDAS_LOG(kDebug) << ST_MAP[st]
+    ROSIN_LOG(kDebug) << ST_MAP[st]
                       << " Reclamation Tput: " << st_stats.reclaim_tput
                       << ", Duration: " << st_stats.reclaim_dur;
     // reset accumulated counters
@@ -185,7 +185,7 @@ inline void ResourceManager::prof_alloc_tput_(StorageType st) {
     st_stats.accum_nr_reclaimed = 0;
     st_stats.accum_evac_dur = 0;
   }
-  MIDAS_LOG(kDebug) << ST_MAP[st]
+  ROSIN_LOG(kDebug) << ST_MAP[st]
                     << " Evacuator params: headroom = " << reclaim_headroom(st)
                     << ", nr_thds = " << reclaim_nr_thds(st);
 }
@@ -247,9 +247,9 @@ int ResourceManager::connect(const std::string& daemon_name) noexcept {
 
     if (msg.ret == CtrlRetCode::CONN_SUCC) {
       info_map[LOCAL_DRAM].get()->region_limit_ = msg.mmsg.size / kRegionSize;
-      MIDAS_LOG(kInfo) << "Client " << id_ << " Connection established.";
+      ROSIN_LOG(kInfo) << "Client " << id_ << " Connection established.";
     } else {
-      MIDAS_LOG(kError) << "Connection failed.";
+      ROSIN_LOG(kError) << "Connection failed.";
       abort();
     }
 
@@ -268,20 +268,20 @@ int ResourceManager::connect(const std::string& daemon_name) noexcept {
 
     if (msg.ret == CtrlRetCode::CONN_SUCC) {
       info_map[FAR_DRAM].get()->region_limit_ = msg.mmsg.size / kRegionSize;
-      MIDAS_LOG(kInfo) << "Far Connection established.";
+      ROSIN_LOG(kInfo) << "Far Connection established.";
     } else {
-      MIDAS_LOG(kError) << "Far Connection failed.";
+      ROSIN_LOG(kError) << "Far Connection failed.";
       abort();
     }
   } catch (boost::interprocess::interprocess_exception& e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
   }
 
   return 0;
 }
 
 int ResourceManager::disconnect() noexcept {
-  // MIDAS_LOG_PRINTF(kInfo, "resource manager disconnect\n");
+  // ROSIN_LOG_PRINTF(kInfo, "resource manager disconnect\n");
   std::unique_lock<std::mutex> lk(mtx_);
   try {
     unsigned int prio = 0;
@@ -292,27 +292,27 @@ int ResourceManager::disconnect() noexcept {
     if (ret)
       return -1;
     if (msg.op == CtrlOpCode::DISCONNECT && msg.ret == CtrlRetCode::CONN_SUCC)
-      MIDAS_LOG(kInfo) << "Connection destroyed.";
+      ROSIN_LOG(kInfo) << "Connection destroyed.";
     else {
-      MIDAS_LOG(kError) << "Disconnection failed.";
+      ROSIN_LOG(kError) << "Disconnection failed.";
       return -1;
     }
   } catch (boost::interprocess::interprocess_exception& e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
   }
 
   return 0;
 }
 
 void ResourceManager::pressure_handler() {
-  MIDAS_LOG(kInfo) << "pressure handler thd is running...";
+  ROSIN_LOG(kInfo) << "pressure handler thd is running...";
 
   while (!stop_) {
     CtrlMsg msg;
     if (rxqp_.timed_recv(&msg, sizeof(msg), kMonitorTimeout) != 0)
       continue;
 
-    MIDAS_LOG(kDebug) << "PressureHandler recved msg " << msg.op;
+    ROSIN_LOG(kDebug) << "PressureHandler recved msg " << msg.op;
     switch (msg.op) {
       case UPDLIMIT:  // 5
         do_update_limit(msg);
@@ -328,7 +328,7 @@ void ResourceManager::pressure_handler() {
       case DISCONNECT:
         do_disconnect(msg);
       default:
-        MIDAS_LOG(kError) << "Recved unknown message: " << msg.op;
+        ROSIN_LOG(kError) << "Recved unknown message: " << msg.op;
     }
   }
 }
@@ -342,7 +342,7 @@ void ResourceManager::do_update_limit(CtrlMsg& msg) {
   auto new_region_limit = msg.mmsg.size;
 
   auto resource_info = info_map[st].get();
-  MIDAS_LOG_PRINTF(kDebug, "%s Client %lu update limit: %lu->%lu\n",
+  ROSIN_LOG_PRINTF(kDebug, "%s Client %lu update limit: %lu->%lu\n",
                    ST_MAP[st].c_str(), id_, resource_info->region_limit_,
                    new_region_limit);
   resource_info->region_limit_ = new_region_limit;
@@ -351,14 +351,14 @@ void ResourceManager::do_update_limit(CtrlMsg& msg) {
   if (NumRegionAvail(st) <
       0) {  // under memory pressure 这个part似乎从来没有触发过
     auto before_usage = NumRegionInUse(st);
-    MIDAS_LOG_PRINTF(kInfo, "%s Memory shrinkage: %ld to reclaim (%ld->%ld).\n",
+    ROSIN_LOG_PRINTF(kInfo, "%s Memory shrinkage: %ld to reclaim (%ld->%ld).\n",
                      ST_MAP[st].c_str(), -NumRegionAvail(st),
                      NumRegionInUse(st), NumRegionLimit(st));
     if (!reclaim(st))  // failed to reclaim enough memory
       ack.ret = CtrlRetCode::MEM_FAIL;
     auto after_usage = NumRegionInUse(st);
     auto nr_reclaimed = before_usage - after_usage;
-    MIDAS_LOG_PRINTF(kInfo, "%s Memory shrinkage: %ld reclaimed (%ld/%ld).\n",
+    ROSIN_LOG_PRINTF(kInfo, "%s Memory shrinkage: %ld reclaimed (%ld/%ld).\n",
                       ST_MAP[st].c_str(), nr_reclaimed, NumRegionInUse(st), NumRegionLimit(st));
   } else if (need_reclaim(st)) { // concurrent GC if needed
     cpool_->get_evacuator()->signal_gc(st);
@@ -367,7 +367,7 @@ void ResourceManager::do_update_limit(CtrlMsg& msg) {
   ack.mmsg.st = st;
   ack.mmsg.size =
       resource_info->region_map_.size() + resource_info->freelist_.size();
-  // MIDAS_LOG_PRINTF(kInfo, "ack.mmsg.size: %lu\n",ack.mmsg.size);
+  // ROSIN_LOG_PRINTF(kInfo, "ack.mmsg.size: %lu\n",ack.mmsg.size);
   rxqp_.send(&ack, sizeof(ack));
 }
 
@@ -377,10 +377,10 @@ void ResourceManager::do_force_reclaim(CtrlMsg& msg) {
   if (st == LOCAL_DRAM)
     assert(msg.mmsg.size != 0);
   auto new_region_limit = msg.mmsg.size;
-  MIDAS_LOG_PRINTF(kInfo, "%s Client %lu update limit: %lu->%lu\n",
+  ROSIN_LOG_PRINTF(kInfo, "%s Client %lu update limit: %lu->%lu\n",
                    ST_MAP[st].c_str(), id_, info->region_limit_,
                    new_region_limit);
-  // MIDAS_LOG(kInfo) << ST_MAP[st] << " Client " << id_ << " update limit: " <<
+  // ROSIN_LOG(kInfo) << ST_MAP[st] << " Client " << id_ << " update limit: " <<
   // info->region_limit_
   //                   << "->" << new_region_limit;
   info->region_limit_ = new_region_limit;
@@ -406,7 +406,7 @@ void ResourceManager::do_profile_stats(CtrlMsg& msg) {
 void ResourceManager::do_disconnect(CtrlMsg& msg) {
   stop_ = true;
   handler_thd_->join();
-  MIDAS_LOG(kInfo) << "Client " << id_ << " Disconnected!";
+  ROSIN_LOG(kInfo) << "Client " << id_ << " Disconnected!";
   exit(-1);
 }
 
@@ -489,7 +489,7 @@ RegionIdx ResourceManager::AllocRegion(bool overcommit) noexcept {
   int retry_cnt = 0;
 retry:
   if (retry_cnt >= kMaxAllocRetry) {
-    MIDAS_LOG(kDebug) << "Cannot allocate new region after " << retry_cnt
+    ROSIN_LOG(kDebug) << "Cannot allocate new region after " << retry_cnt
                       << " retires!";
     return {-1, ERROR_DRAM};
   }
@@ -534,7 +534,7 @@ retry:
   CtrlMsg ret_msg;
   int ret = txqp_.recv(&ret_msg, sizeof(ret_msg));
   if (ret) {
-    MIDAS_LOG(kError) << "Allocation error: " << ret;
+    ROSIN_LOG(kError) << "Allocation error: " << ret;
     return {-1, ERROR_DRAM};
   }
   if (ret_msg.ret != CtrlRetCode::MEM_SUCC) {
@@ -549,7 +549,7 @@ retry:
   region->map(reinterpret_cast<void*>(ret_msg.mmsg.adv_addr));
   info->region_map_[region_id] = region;
 
-  MIDAS_LOG(kDebug) << "Allocated region: " << region->addr()
+  ROSIN_LOG(kDebug) << "Allocated region: " << region->addr()
                     << ", type: " << (int)region->type();
   overcommit ? info->stats_.nr_evac_alloced++ : info->stats_.nr_alloced++;
   return {region_id, LOCAL_DRAM};
@@ -560,7 +560,7 @@ RegionIdx ResourceManager::FarAllocRegion(StorageType st,
   int retry_cnt = 0;
 retry:
   if (retry_cnt >= kFarMaxAllocRetry) {
-    MIDAS_LOG(kDebug) << "Cannot allocate new region in far memory after "
+    ROSIN_LOG(kDebug) << "Cannot allocate new region in far memory after "
                       << retry_cnt << " retires!";
     return {-1, ERROR_DRAM};
   }
@@ -569,7 +569,7 @@ retry:
   if (need_reclaim(FAR_DRAM)) {
     if (!overcommit && NumRegionAvail(st) <= 0) {
       if (kEnableFaultHandler && retry_cnt >= kMaxAllocRetry / 2) {
-        MIDAS_LOG_PRINTF(kInfo, "far force reclaim\n");
+        ROSIN_LOG_PRINTF(kInfo, "far force reclaim\n");
         force_reclaim(st);
       } 
         
@@ -590,7 +590,7 @@ retry:
     int64_t region_id = region->id();
     info->region_map_[region_id] = region;
     overcommit ? info->stats_.nr_evac_alloced++ : info->stats_.nr_alloced++;
-    // MIDAS_LOG(kInfo) << "fast region id: " << region_id;
+    // ROSIN_LOG(kInfo) << "fast region id: " << region_id;
     return {region_id, st};
   }
 
@@ -611,7 +611,7 @@ retry:
   int ret = txqp_.recv(&ret_msg, sizeof(ret_msg));
 
   if (ret) {
-    MIDAS_LOG(kError) << "Allocation error: " << ret;
+    ROSIN_LOG(kError) << "Allocation error: " << ret;
     return {-1, ERROR_DRAM};
   }
 
@@ -635,13 +635,13 @@ retry:
     // if (IS_RDMA){
     //   auto key = (addr & ~(RosinObjMeta::kRemoteMask << kWordShift)) >>
     //   kHugePageShift; addr2rkey_map[key] = ret_msg.mmsg.rkey;
-    //   MIDAS_LOG_PRINTF(kDebug, "adv_addr: %p, key: %lu, rkey: %d\n", (void*)
+    //   ROSIN_LOG_PRINTF(kDebug, "adv_addr: %p, key: %lu, rkey: %d\n", (void*)
     //   addr, key, ret_msg.mmsg.rkey);
     // }
     region->map(reinterpret_cast<void*>(addr));
   }
   info->region_map_[region_id] = region;
-  MIDAS_LOG(kDebug) << "Allocated region: " << region->addr()
+  ROSIN_LOG(kDebug) << "Allocated region: " << region->addr()
                     << ", type: " << region->type();
   overcommit ? info->stats_.nr_evac_alloced++ : info->stats_.nr_alloced++;
   return {region_id, st};
@@ -654,14 +654,14 @@ void ResourceManager::FreeRegion(int64_t rid, StorageType st) noexcept {
   std::unique_lock<std::mutex> lk(mtx_);
   auto region_iter = info->region_map_.find(rid);
   if (region_iter == info->region_map_.cend()) {
-    MIDAS_LOG(kError) << "Invalid region_id " << rid;
+    ROSIN_LOG(kError) << "Invalid region_id " << rid;
     return;
   }
-  // MIDAS_LOG(kDebug) << ST_MAP[st] << " ResourceManager FreeRegion";
+  // ROSIN_LOG(kDebug) << ST_MAP[st] << " ResourceManager FreeRegion";
   int64_t freed_bytes =
       free_region(region_iter->second, false, st);  // 在这里触发的
   if (freed_bytes == -1) {
-    MIDAS_LOG(kError) << "Failed to free region " << rid;
+    ROSIN_LOG(kError) << "Failed to free region " << rid;
   }
 }
 
@@ -676,7 +676,7 @@ void ResourceManager::FreeRegions(size_t size, StorageType st) noexcept {
     auto region = info->region_map_.begin()->second;
     int64_t freed_bytes = free_region(region, false, st);
     if (freed_bytes == -1) {
-      MIDAS_LOG(kError) << "Failed to free region " << region->id();
+      ROSIN_LOG(kError) << "Failed to free region " << region->id();
       continue;
     }
     total_freed += freed_bytes;
@@ -684,7 +684,7 @@ void ResourceManager::FreeRegions(size_t size, StorageType st) noexcept {
     if (total_freed >= size)
       break;
   }
-  MIDAS_LOG(kInfo) << "Freed " << nr_freed_regions << " regions ("
+  ROSIN_LOG(kInfo) << "Freed " << nr_freed_regions << " regions ("
                    << total_freed << "bytes)";
 }
 
@@ -717,7 +717,7 @@ inline size_t ResourceManager::free_region(std::shared_ptr<RegionBase> region,
     assert(ret == 0);
     if (ack.op != CtrlOpCode::FREE || ack.ret != CtrlRetCode::MEM_SUCC)
       return -1;
-    MIDAS_LOG(kDebug) << "Free region " << rid << " @ " << region->addr();
+    ROSIN_LOG(kDebug) << "Free region " << rid << " @ " << region->addr();
   }
   info->region_map_.erase(rid);
   // region_map_.erase(rid);

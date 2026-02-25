@@ -73,7 +73,7 @@ inline ResourceManager *ResourceManager::global_manager() noexcept {
 inline void ResourceManager::prof_nr_stats(StorageType st){
   if(st == StorageType::ALL_DRAM){
     for(auto it: ST_MAP){
-      // MIDAS_LOG(kDebug) << it.second << " analysis";
+      // ROSIN_LOG(kDebug) << it.second << " analysis";
       prof_nr_stats_(it.first);
     }
   }
@@ -88,7 +88,7 @@ inline void ResourceManager::prof_nr_stats_(StorageType st){
   int64_t nr_headroom = reclaim_headroom(st);
   int64_t nr_inuse = NumRegionInUse(st);
   auto freelist_size = info_map[st]->freelist_.size();
-  MIDAS_LOG(kInfo) 
+  ROSIN_LOG(kInfo) 
   << ST_MAP[st] << " prof nr_stats, nr_avail: " << nr_avail 
   << ", nr_use: " << nr_inuse
   << ", nr_limit: " << nr_limit 

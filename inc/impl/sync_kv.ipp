@@ -57,12 +57,12 @@ kv_types::Value SyncKV<NBuckets, Alloc, Lock>::get(const K &k) {
 template <size_t NBuckets, typename Alloc, typename Lock>
 template <typename K, typename V>
 std::unique_ptr<V> SyncKV<NBuckets, Alloc, Lock>::get(const K &k) {
-  // MIDAS_LOG(kInfo) << "start get 2";
+  // ROSIN_LOG(kInfo) << "start get 2";
   auto [raw_v, vn] = get(k);
   auto v = std::unique_ptr<V>(reinterpret_cast<V *>(raw_v));
   if (vn != sizeof(V))
     return nullptr; // this will free raw_v as well if it was allocated
-  // MIDAS_LOG(kInfo) << "get over";
+  // ROSIN_LOG(kInfo) << "get over";
   return std::move(v);
 }
 
@@ -380,7 +380,7 @@ bool SyncKV<NBuckets, Alloc, Lock>::zadd(const void *k, size_t kn,
       auto oset_len = sizeof(size_t) + ordered_set::OSetEle::total_size(vn);
       return set(k, kn, oset, oset_len);
     } else {
-      MIDAS_ABORT("Not implemented yet!");
+      ROSIN_ABORT("Not implemented yet!");
     }
   }
 
@@ -617,7 +617,7 @@ void *SyncKV<NBuckets, Alloc, Lock>::reconstruct_(const void *k, size_t kn, void
                                           size_t *vn, void *stored_v, size_t stored_vn){
   
   // if (pool_->get_strategy() == BOTH) {
-  //   MIDAS_LOG(kInfo) << "reconstruct_";
+  //   ROSIN_LOG(kInfo) << "reconstruct_";
   //   std::this_thread::sleep_for(std::chrono::seconds(1));
   // }
 
@@ -657,7 +657,7 @@ void *SyncKV<NBuckets, Alloc, Lock>::get_(const void *k, size_t kn, void *v,
   // if (strategy == FAR) return get_utils(k,kn,v,vn,stored_v,stored_vn,plug,construct);
   // else if (strategy == RECON) return reconstruct_(k,kn,v,vn,stored_v,stored_vn);
   // else { // BOTH
-  //   // MIDAS_LOG(kInfo) << "both far and recon";
+  //   // ROSIN_LOG(kInfo) << "both far and recon";
   //   std::vector<std::future<void *>> futures;
   //   auto future_far = std::async(std::launch::async, [this,k,kn,v,vn,stored_v,stored_vn,plug,construct] (){
   //     return get_utils(k,kn,v,vn,stored_v,stored_vn,plug,construct);
@@ -677,7 +677,7 @@ void *SyncKV<NBuckets, Alloc, Lock>::get_(const void *k, size_t kn, void *v,
   //         result = future.get();
   //         futures.erase(futures.begin()+i);
   //         if (result) {
-  //           // MIDAS_LOG(kInfo) << "f.size(): " << futures.size() << ", ";
+  //           // ROSIN_LOG(kInfo) << "f.size(): " << futures.size() << ", ";
   //           finished = true;
   //         }
   //       }
@@ -698,7 +698,7 @@ void *SyncKV<NBuckets, Alloc, Lock>::get_utils(const void *k, size_t kn, void *v
                                                kv_types::BatchPlug *plug,
                                                bool construct) {
   // if (pool_->get_strategy() == BOTH) {
-  //   MIDAS_LOG(kInfo) << "get utils";
+  //   ROSIN_LOG(kInfo) << "get utils";
   //   std::this_thread::sleep_for(std::chrono::seconds(1));
   // }
   auto start = Time::get_cycles_stt();
@@ -797,7 +797,7 @@ SyncKV<NBuckets, Alloc, Lock>::create_node(
   }
   // assert(!new_node->pair.null());
   if (new_node->pair.null()) {
-    MIDAS_LOG(kError) << "new node KV pair is freed!";
+    ROSIN_LOG(kError) << "new node KV pair is freed!";
     delete new_node;
     return nullptr;
   }

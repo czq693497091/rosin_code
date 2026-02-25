@@ -171,11 +171,11 @@ StatsMsg CacheManager::profile_pools() {
 bool CacheManager::create_pool(std::string name, ConstructFunc construct, bool enable_far_memory) {
   std::unique_lock<std::mutex> ul(mtx_);
   if (pools_.find(name) != pools_.cend()) {
-    MIDAS_LOG(kError) << "CachePool " << name << " has already been created!";
+    ROSIN_LOG(kError) << "CachePool " << name << " has already been created!";
     return false;
   }
   auto pool = std::make_unique<CachePool>(name, construct, enable_far_memory);
-  MIDAS_LOG(kInfo) << "Create cache pool " << name;
+  ROSIN_LOG(kInfo) << "Create cache pool " << name;
   pools_[name] = std::move(pool);
   return true;
 }
@@ -183,7 +183,7 @@ bool CacheManager::create_pool(std::string name, ConstructFunc construct, bool e
 bool CacheManager::delete_pool(std::string name) {
   std::unique_lock<std::mutex> ul(mtx_);
   if (pools_.find(name) == pools_.cend()) {
-    MIDAS_LOG(kError) << "CachePool " << name << " has already been deleted!";
+    ROSIN_LOG(kError) << "CachePool " << name << " has already been deleted!";
     return false;
   }
   pools_.erase(name);

@@ -33,9 +33,9 @@ void Region::map(void* addr) noexcept {
     }
     shm_region_ = std::make_unique<MappedRegion>(shm_obj, rwmode, 0, size_, stt_addr_);
   } catch (const boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kInfo) << "shm_name_: " << shm_name_;
+    ROSIN_LOG(kInfo) << "shm_name_: " << shm_name_;
     std::cerr << "Error opening shared memory: " << e.what() << std::endl;
-    MIDAS_ABORT("SharedMemObj shm_obj init failed");
+    ROSIN_ABORT("SharedMemObj shm_obj init failed");
   }
 }
 
@@ -72,9 +72,9 @@ void CXLRegion::map(void* addr) noexcept {
     }
     shm_region_ = CXLAllocator::make_unique<MappedRegion>(shm_obj, rwmode, 0, size_, stt_addr_);
   } catch (const boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kInfo) << "cxl shm_name_: " << shm_name_;
+    ROSIN_LOG(kInfo) << "cxl shm_name_: " << shm_name_;
     std::cerr << "Error opening shared memory: " << e.what() << std::endl;
-    MIDAS_ABORT("SharedMemObj shm_obj init failed");
+    ROSIN_ABORT("SharedMemObj shm_obj init failed");
   }
 }
 

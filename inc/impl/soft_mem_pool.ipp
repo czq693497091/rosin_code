@@ -167,7 +167,7 @@ bool SoftMemPoolManager::create_pool(
     typename SoftMemPool<T, ReconArgs...>::ReconFunc recon_fun) {
   std::unique_lock<std::mutex> ul(mtx_);
   if (pools_.find(name) != pools_.cend()) {
-    MIDAS_LOG(kError) << "SoftMemPool " << name << " has already been created!";
+    ROSIN_LOG(kError) << "SoftMemPool " << name << " has already been created!";
     return false;
   }
   auto pool = new SoftMemPool<T, ReconArgs...>(name, recon_fun);
@@ -180,7 +180,7 @@ SoftMemPool<T, ReconArgs...> *SoftMemPoolManager::get_pool(std::string name) {
   std::unique_lock<std::mutex> ul(mtx_);
   auto it = pools_.find(name);
   if (it == pools_.cend()) {
-    MIDAS_LOG(kError) << "SoftMemPool " << name << " does not exist!";
+    ROSIN_LOG(kError) << "SoftMemPool " << name << " does not exist!";
     return nullptr;
   }
   return dynamic_cast<SoftMemPool<T, ReconArgs...> *>(it->second.get());
@@ -190,11 +190,11 @@ bool SoftMemPoolManager::delete_pool(std::string name) {
   std::unique_lock<std::mutex> ul(mtx_);
   auto it = pools_.find(name);
   if (it == pools_.cend()) {
-    MIDAS_LOG(kError) << "SoftMemPool " << name << " does not exist!";
+    ROSIN_LOG(kError) << "SoftMemPool " << name << " does not exist!";
     return false;
   }
   pools_.erase(it);
-  MIDAS_LOG(kInfo) << "SoftMemPool " << name << " has been deleted!";
+  ROSIN_LOG(kInfo) << "SoftMemPool " << name << " has been deleted!";
   return true;
 }
 

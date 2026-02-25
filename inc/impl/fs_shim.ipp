@@ -44,7 +44,7 @@ inline void FSShim::capture_syscalls() {
 
   char *error = nullptr;
   if ((error = dlerror()) != nullptr)
-    MIDAS_ABORT("%s", error);
+    ROSIN_ABORT("%s", error);
 }
 
 inline void FSShim::exclude_interpose(int fd) {
@@ -52,7 +52,7 @@ inline void FSShim::exclude_interpose(int fd) {
     return;
   std::unique_lock<std::mutex> ul(bl_mtx_);
   black_list_.emplace(fd);
-  // MIDAS_LOG(kError) << fd;
+  // ROSIN_LOG(kError) << fd;
 }
 
 inline void FSShim::reset_interpose(int fd) {
@@ -60,7 +60,7 @@ inline void FSShim::reset_interpose(int fd) {
     return;
   std::unique_lock<std::mutex> ul(bl_mtx_);
   black_list_.erase(fd);
-  // MIDAS_LOG(kError) << fd;
+  // ROSIN_LOG(kError) << fd;
 }
 
 inline bool FSShim::is_excluded(int fd) {

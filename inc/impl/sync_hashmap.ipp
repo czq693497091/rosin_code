@@ -88,7 +88,7 @@ bool SyncHashMap<NBuckets, Key, Tp, Hash, Pred, Alloc, Lock>::get(K1&& k,
   }
   if (found == NOT_FOUND) {
     ul.unlock();
-    // MIDAS_LOG(kDebug) << "node not found";
+    // ROSIN_LOG(kDebug) << "node not found";
     pool_->inc_cache_miss();
     goto failed;
   }
@@ -296,7 +296,7 @@ SyncHashMap<NBuckets, Key, Tp, Hash, Pred, Alloc, Lock>::create_node(
   }
   // assert(!new_node->pair.null());
   if (new_node->pair.null()) {
-    MIDAS_LOG(kError) << "new node KV pair is freed!";
+    ROSIN_LOG(kError) << "new node KV pair is freed!";
     delete new_node;
     return nullptr;
   }

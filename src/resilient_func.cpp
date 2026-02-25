@@ -118,7 +118,7 @@ FORCE_INLINE void rmemcpy_avx_unroll(void *dst, const void *src, size_t len) {
 bool rmemcpy(void *dst, const void *src, size_t len) {
   if (src == dst || len == 0)
     return true;
-  // MIDAS_LOG(kDebug) << "tiny: " << dst << " " << src;
+  // ROSIN_LOG(kDebug) << "tiny: " << dst << " " << src;
   if (UNLIKELY(len < sizeof(__m128i))) { // sizeof(__m128i) == 16
     rmemcpy_tiny(reinterpret_cast<uint8_t *>(dst),
                  reinterpret_cast<const uint8_t *>(src), len);

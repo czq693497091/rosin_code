@@ -119,7 +119,7 @@ succeeded:
 
 failed:
   if (!kEnableFaultHandler)
-    MIDAS_LOG(kDebug) << "Allocation failed!";
+    ROSIN_LOG(kDebug) << "Allocation failed!";
   if (!head.null())
     head.free_all();
   {
@@ -191,7 +191,7 @@ succeeded:
 
 failed:
   if (!kEnableFaultHandler)
-    MIDAS_LOG(kDebug) << "Allocation failed!";
+    ROSIN_LOG(kDebug) << "Allocation failed!";
   if (!head.null())
     head.free_all();
   while (segment = alloced_segs.pop_back())
@@ -282,7 +282,7 @@ succeeded:
 
 failed:
   if (!kEnableFaultHandler)
-    MIDAS_LOG(kDebug) << "Allocation failed!";
+    ROSIN_LOG(kDebug) << "Allocation failed!";
   if (!head.null())
     head.free_all();
   {

@@ -25,7 +25,7 @@ inline CachePool::CachePool(std::string name, ConstructFunc construct_func, bool
 }
 
 inline CachePool::~CachePool() {
-  // MIDAS_LOG_PRINTF(kInfo, "~CachePool\n");
+  // ROSIN_LOG_PRINTF(kInfo, "~CachePool\n");
 }
 
 inline CachePool *CachePool::global_cache_pool() {
@@ -52,7 +52,7 @@ inline CachePool *CachePool::global_cache_pool() {
 
 inline void CachePool::set_construct_func(ConstructFunc callback) {
   if (construct_)
-    MIDAS_LOG(kWarning) << "Cache pool " << name_
+    ROSIN_LOG(kWarning) << "Cache pool " << name_
                         << " has already set its construct callback";
   else
     construct_ = callback;

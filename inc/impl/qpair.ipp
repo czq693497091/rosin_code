@@ -25,7 +25,7 @@ inline int QSingle::send(const void *buffer, size_t buffer_size) {
   try {
     q_->send(buffer, buffer_size, /* prio = */ 0);
   } catch (boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
     return -1;
   }
   return 0;
@@ -37,12 +37,12 @@ inline int QSingle::recv(void *buffer, size_t buffer_size) {
     size_t recvd_size;
     q_->receive(buffer, buffer_size, recvd_size, priority);
     if (recvd_size != buffer_size) {
-      MIDAS_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
+      ROSIN_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
                         << "!=" << buffer_size;
       return -1;
     }
   } catch (boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
     return -1;
   }
   return 0;
@@ -55,12 +55,12 @@ inline int QSingle::try_recv(void *buffer, size_t buffer_size) {
     if (!q_->try_receive(buffer, buffer_size, recvd_size, priority))
       return -1;
     if (recvd_size != buffer_size) {
-      MIDAS_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
+      ROSIN_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
                         << "!=" << buffer_size;
       return -1;
     }
   } catch (boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
     return -1;
   }
   return 0;
@@ -74,7 +74,7 @@ inline int QSingle::timed_recv(void *buffer, size_t buffer_size, int timeout) {
     auto size_statsMsg = sizeof(StatsMsg);
     auto size_ctrlMsg = sizeof(CtrlMsg);
 
-    // MIDAS_LOG(kDebug) << "size_statsMsg: " << size_statsMsg << ", size_ctrlMsg: " << size_ctrlMsg;
+    // ROSIN_LOG(kDebug) << "size_statsMsg: " << size_statsMsg << ", size_ctrlMsg: " << size_ctrlMsg;
 
 
 
@@ -85,12 +85,12 @@ inline int QSingle::timed_recv(void *buffer, size_t buffer_size, int timeout) {
             second_clock::universal_time() + seconds(timeout)))
       return -1;
     if (recvd_size != buffer_size) {
-      MIDAS_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
+      ROSIN_LOG(kError) << "Q " << name_ << " recv error: " << recvd_size
                         << "!=" << buffer_size;
       return -1;
     }
   } catch (boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
     return -1;
   }
   return 0;
@@ -122,7 +122,7 @@ inline void QSingle::destroy() {
   try {
     MsgQueue::remove(name_.c_str());
   } catch (boost::interprocess::interprocess_exception &e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
   }
 }
 

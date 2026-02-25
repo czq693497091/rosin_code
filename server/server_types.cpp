@@ -15,13 +15,13 @@ constexpr static bool kEnableBoundCheck = false;
 Server::Server() : server_fd_(-1), terminated_(false) {
   server_fd_ = utils::open_socket();
   if (server_fd_ == -1)
-    MIDAS_ABORT("Failed to create server socket!");
+    ROSIN_ABORT("Failed to create server socket!");
 
   struct sockaddr_in server_addr = utils::get_sockaddr("0.0.0.0", kDefaultListenPort);
 
   bind(server_fd_, (struct sockaddr*)&server_addr, sizeof(server_addr));
   if (listen(server_fd_, kDefaultNumConns) == -1)
-    MIDAS_ABORT("Failed to listen on server socket!");
+    ROSIN_ABORT("Failed to listen on server socket!");
 }
 
 Server::~Server() {
@@ -34,7 +34,7 @@ Server::~Server() {
 }
 
 void Server::serve() {
-  MIDAS_LOG(kInfo) << "Server starts listening...";
+  ROSIN_LOG(kInfo) << "Server starts listening...";
 
   int client_fd;
   struct sockaddr_in client_addr;
@@ -89,7 +89,7 @@ void Server::slave_fn(int fd) {
         do_offload(fd);
         break;
       default: 
-        MIDAS_LOG_PRINTF(kError, "Recved unknown opcode: %d\n", opcode);
+        ROSIN_LOG_PRINTF(kError, "Recved unknown opcode: %d\n", opcode);
     }
   }
   close(fd);
@@ -113,11 +113,11 @@ void Server::do_read(int fd) {
   if constexpr (kEnableBoundCheck) {  // bound check
     if (mem_area_.find(round_to_align(addr, kHugePageSize)) == mem_area_.end() 
         || offset + size > kHugePageSize)
-      MIDAS_ABORT("Out of boundary @ 0x%lx", addr);
+      ROSIN_ABORT("Out of boundary @ 0x%lx", addr);
   }
   utils::send_until(fd, reinterpret_cast<void*>(ptr_offset(addr, offset)), size);
 
-  MIDAS_LOG_PRINTF(kDebug, "Read %ld bytes of Object @ 0x%lx\n", size, addr);
+  ROSIN_LOG_PRINTF(kDebug, "Read %ld bytes of Object @ 0x%lx\n", size, addr);
 }
 
 // Request:
@@ -148,7 +148,7 @@ void Server::do_dread(int fd) {
   size_t total = utils::send_n_until(
     fd, n, const_cast<const void**>(addrs.data()), sizes.data());
 
-  MIDAS_LOG_PRINTF(kDebug, "Read %ld bytes of Objects @ 0x%lx\n", total, stt_addr);
+  ROSIN_LOG_PRINTF(kDebug, "Read %ld bytes of Objects @ 0x%lx\n", total, stt_addr);
 }
 
 // Request:
@@ -156,7 +156,7 @@ void Server::do_dread(int fd) {
 // Response:
 // | data(size B) |
 void Server::do_bread(int fd) {
-  MIDAS_ABORT("Not implemented yet!");
+  ROSIN_ABORT("Not implemented yet!");
 }
 
 // Request:
@@ -178,14 +178,14 @@ void Server::do_write(int fd) {
   if constexpr (kEnableBoundCheck) {
     if (mem_area_.find(round_to_align(addr, kHugePageSize)) == mem_area_.end() 
         || offset + size > kHugePageSize)
-      MIDAS_ABORT("Out of boundary @ 0x%lx", addr);
+      ROSIN_ABORT("Out of boundary @ 0x%lx", addr);
   }
   utils::recv_until(fd, reinterpret_cast<void*>(ptr_offset(addr, offset)), size);
 
   uint8_t ack;
   utils::send_until(fd, &ack, sizeof(ack));
 
-  MIDAS_LOG_PRINTF(kDebug, "Write %u bytes of Object @ 0x%lx\n", size, addr);
+  ROSIN_LOG_PRINTF(kDebug, "Write %u bytes of Object @ 0x%lx\n", size, addr);
 }
 
 // Request:
@@ -218,7 +218,7 @@ void Server::do_dwrite(int fd) {
   uint8_t ack;
   utils::send_until(fd, &ack, sizeof(ack));
 
-  MIDAS_LOG_PRINTF(kDebug, "Write %ld bytes of Objects @ 0x%lx\n", total, stt_addr);
+  ROSIN_LOG_PRINTF(kDebug, "Write %ld bytes of Objects @ 0x%lx\n", total, stt_addr);
 }
 
 // Request:
@@ -226,7 +226,7 @@ void Server::do_dwrite(int fd) {
 // Response:
 // | ack(1B) |
 void Server::do_bwrite(int fd) {
-  MIDAS_ABORT("Not implemented yet!");
+  ROSIN_ABORT("Not implemented yet!");
 }
 
 // Request:
@@ -239,7 +239,7 @@ void Server::do_alloc(int fd) {
   int flags = MAP_PRIVATE | MAP_HUGETLB | MAP_ANONYMOUS;
   void* addr = mmap(NULL, kHugePageSize, prot, flags, -1, 0);
   if (addr == MAP_FAILED)
-    MIDAS_LOG(kError) << "Failed to allocate huge page memory!";
+    ROSIN_LOG(kError) << "Failed to allocate huge page memory!";
 
   mtx_.lock();
   mem_area_.emplace(reinterpret_cast<uint64_t>(addr));
@@ -247,7 +247,7 @@ void Server::do_alloc(int fd) {
 
   utils::send_until(fd, &addr, sizeof(addr));
 
-  MIDAS_LOG_PRINTF(kDebug, "Alloc page @ 0x%lx\n", (long unsigned int) addr);
+  ROSIN_LOG_PRINTF(kDebug, "Alloc page @ 0x%lx\n", (long unsigned int) addr);
 }
 
 // Request:
@@ -283,7 +283,7 @@ void Server::do_balloc(int fd) {
   utils::send_2_until(fd, &nr_allocated, sizeof(nr_allocated), 
                           addrs.data(), nr_allocated * sizeof(void*));
 
-  MIDAS_LOG_PRINTF(kDebug, "Alloc pages %d/%d\n", nr_allocated, n);
+  ROSIN_LOG_PRINTF(kDebug, "Alloc pages %d/%d\n", nr_allocated, n);
 }
 
 // Request:
@@ -304,7 +304,7 @@ void Server::do_free(int fd) {
 
   utils::send_until(fd, &ack, sizeof(ack));
 
-  MIDAS_LOG_PRINTF(kDebug, "Free page @ 0x%lx\n", addr);
+  ROSIN_LOG_PRINTF(kDebug, "Free page @ 0x%lx\n", addr);
 }
 
 // Request:
@@ -329,7 +329,7 @@ void Server::do_bfree(int fd) {
 
   utils::send_until(fd, &nr_freed, sizeof(nr_freed));
 
-  MIDAS_LOG_PRINTF(kDebug, "Free pages %d/%d\n", nr_freed, n);
+  ROSIN_LOG_PRINTF(kDebug, "Free pages %d/%d\n", nr_freed, n);
 }
 
 // Request:
@@ -356,7 +356,7 @@ void Server::do_offload(int fd) {
     void *to_data = reinterpret_cast<void *>(get_data_from(plan[i + 1]));
 
     if (from_size != to_size)
-      MIDAS_ABORT("Wrong offload entry!");
+      ROSIN_ABORT("Wrong offload entry!");
 
     memcpy(to_data, from_data, from_size);
     offload_bytes += from_size;
@@ -365,7 +365,7 @@ void Server::do_offload(int fd) {
   uint8_t ack;
   utils::send_until(fd, &ack, sizeof(ack));
 
-  MIDAS_LOG_PRINTF(kDebug, "Offload %ld bytes\n", offload_bytes);
+  ROSIN_LOG_PRINTF(kDebug, "Offload %ld bytes\n", offload_bytes);
 }
 
 } // namespace rosin

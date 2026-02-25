@@ -1,5 +1,5 @@
-#ifndef __MIDAS_H__
-#define __MIDAS_H__
+#ifndef __ROSIN_H__
+#define __ROSIN_H__
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,4 +14,4 @@ extern "C" {
 }
 #endif
 
-#endif // __MIDAS_H__
+#endif // __ROSIN_H__

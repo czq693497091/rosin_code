@@ -77,7 +77,7 @@ Client::Client(Daemon* daemon,
 }
 
 Client::~Client() {
-  MIDAS_LOG_PRINTF(kInfo, "~Client %lu destroy\n", id);
+  ROSIN_LOG_PRINTF(kInfo, "~Client %lu destroy\n", id);
   for (auto it : ST_MAP)
     daemon_->uncharge(region_limit_map[it.first], it.first);
   cq_.destroy();
@@ -86,7 +86,7 @@ Client::~Client() {
 
 void Client::connect(StorageType st) {
   uint64_t limit = region_limit_map[st];
-  MIDAS_LOG(kDebug) << "send the connect info: " << region_limit_map[st];
+  ROSIN_LOG(kDebug) << "send the connect info: " << region_limit_map[st];
   CtrlMsg ack{.op = CtrlOpCode::CONNECT,
               .ret = CtrlRetCode::CONN_SUCC,
               .mmsg{.st = st, .size = limit * kRegionSize}};
@@ -124,14 +124,14 @@ bool Client::alloc_region_(bool overcommit, StorageType st) {
       mm.adv_addr = region->addr();
       mm.rkey = region->rkey();
 
-      MIDAS_LOG(kDebug) << "Client " << id << " allocated region " << region_id
+      ROSIN_LOG(kDebug) << "Client " << id << " allocated region " << region_id
                         << ", type: " << (int)mm.st;
-      MIDAS_LOG_PRINTF(kDebug, "adv_addr: %lx, rkey: %d\n", mm.adv_addr,
+      ROSIN_LOG_PRINTF(kDebug, "adv_addr: %lx, rkey: %d\n", mm.adv_addr,
                        mm.rkey);
 
     } else {
       /* region has already existed */
-      MIDAS_LOG(kError) << "Client " << id << " has already allocated region "
+      ROSIN_LOG(kError) << "Client " << id << " has already allocated region "
                         << region_id;
 
       ret = CtrlRetCode::MEM_FAIL;
@@ -162,25 +162,25 @@ bool Client::free_region(int64_t region_id, StorageType st) {
     mm.size = actual_size;
   } else {
     /* Failed to find corresponding region */
-    MIDAS_LOG(kError) << "Client " << id << " doesn't have region "
+    ROSIN_LOG(kError) << "Client " << id << " doesn't have region "
                       << region_id;
     ret = CtrlRetCode::MEM_FAIL;
   }
-  // MIDAS_LOG(kDebug) << "send free msg";
+  // ROSIN_LOG(kDebug) << "send free msg";
   CtrlMsg ack{.op = CtrlOpCode::FREE, .ret = ret, .mmsg = mm};
   cq_.send(&ack, sizeof(ack));
-  // MIDAS_LOG(kDebug) << "msg send over";
+  // ROSIN_LOG(kDebug) << "msg send over";
   return ret == CtrlRetCode::MEM_SUCC;
 }
 
 void Client::set_weight(float weight) {
   weight_ = weight;
-  MIDAS_LOG(kInfo) << "Client " << id << " set weight to " << weight_;
+  ROSIN_LOG(kInfo) << "Client " << id << " set weight to " << weight_;
 }
 
 void Client::set_lat_critical(bool value) {
   lat_critical_ = value;
-  MIDAS_LOG(kInfo) << "Client " << id << " set lat_critical to "
+  ROSIN_LOG(kInfo) << "Client " << id << " set lat_critical to "
                    << lat_critical_;
 }
 
@@ -199,15 +199,15 @@ bool Client::update_limit(uint64_t new_limit, StorageType st) {
   txqp_.send(&msg, sizeof(msg));
   CtrlMsg ack;
   if (txqp_.timed_recv(&ack, sizeof(ack), kDaemonReclaimTimeout) != 0) {
-    MIDAS_LOG(kError) << "Client " << id << " timed out!";
+    ROSIN_LOG(kError) << "Client " << id << " timed out!";
     return false;
   }
   if (ack.mmsg.size != region_cnt_map[st]) {
-    MIDAS_LOG(kError) << ack.mmsg.size << " != " << region_cnt_map[st];
+    ROSIN_LOG(kError) << ack.mmsg.size << " != " << region_cnt_map[st];
   }
   // assert(ack.mmsg.size <= region_cnt_map[st]);
   if (ack.ret != CtrlRetCode::MEM_SUCC) {
-    MIDAS_LOG(kError) << "Client " << id << " failed to reclaim "
+    ROSIN_LOG(kError) << "Client " << id << " failed to reclaim "
                       << region_cnt_map[st] << "/" << region_limit_map[st];
   }
   return true;
@@ -216,7 +216,7 @@ bool Client::update_limit(uint64_t new_limit, StorageType st) {
 bool Client::force_reclaim(uint64_t new_limit, StorageType st) {
   if (new_limit == region_limit_map[st])
     return true;
-  MIDAS_LOG_PRINTF(kInfo, "force reclaim\n");
+  ROSIN_LOG_PRINTF(kInfo, "force reclaim\n");
   daemon_->charge(new_limit - region_limit_map[st], st);
   region_limit_map[st] = new_limit;
 
@@ -227,12 +227,12 @@ bool Client::force_reclaim(uint64_t new_limit, StorageType st) {
   txqp_.send(&msg, sizeof(msg));
   CtrlMsg ack;
   if (txqp_.timed_recv(&ack, sizeof(ack), kDaemonReclaimTimeout) != 0) {
-    MIDAS_LOG(kError) << "Client " << id << " timed out!";
+    ROSIN_LOG(kError) << "Client " << id << " timed out!";
     return false;
   }
   // assert(ack.mmsg.size <= region_cnt_);
   if (ack.ret != CtrlRetCode::MEM_SUCC) {
-    MIDAS_LOG(kError) << "Client " << id << " failed to force reclaim "
+    ROSIN_LOG(kError) << "Client " << id << " failed to force reclaim "
                       << region_cnt_map[st] << "/" << region_limit_map[st];
   }
   return true;
@@ -251,13 +251,13 @@ bool Client::profile_stats() {
   // 在指定时间内是否收到信号，如果没有收到信号就是没了
   int ret = txqp_.timed_recv(&statsmsg, sizeof(statsmsg), kAliveTimeout);
   if (ret != 0) {
-    MIDAS_LOG(kWarning) << "Client " << id << " is dead!";
+    ROSIN_LOG(kWarning) << "Client " << id << " is dead!";
     return false;
   }
 
   if (enable_far_memory) {
     if (statsmsg.local_hits || statsmsg.far_hits || statsmsg.misses) {
-      MIDAS_LOG(kDebug) << "Client " << id << "\n"
+      ROSIN_LOG(kDebug) << "Client " << id << "\n"
                         << "local hits: " << statsmsg.local_hits
                         << ", far hits: " << statsmsg.far_hits << "\n"
                         << "vhits:" << statsmsg.vhits << "\n"
@@ -266,7 +266,7 @@ bool Client::profile_stats() {
     }
   } else {
     if (statsmsg.local_hits || statsmsg.misses)
-      MIDAS_LOG(kDebug) << "Client " << id << "\n"
+      ROSIN_LOG(kDebug) << "Client " << id << "\n"
                         << "local hits: " << statsmsg.local_hits << "\n"
                         << "vhits:" << statsmsg.vhits << "\n"
                         << "misses: " << statsmsg.misses << "\n"
@@ -385,8 +385,8 @@ int Daemon::do_connect(const CtrlMsg& msg) {
     auto client_iter = clients_.find(msg.id);
     if (msg.mmsg.st == LOCAL_DRAM) {
       if (client_iter != clients_.cend()) {
-        MIDAS_LOG_PRINTF(kError, "Client %lu connected twice!\n", msg.id);
-        // MIDAS_LOG(kError) << "Client " << msg.id << " connected twice!";
+        ROSIN_LOG_PRINTF(kError, "Client %lu connected twice!\n", msg.id);
+        // ROSIN_LOG(kError) << "Client " << msg.id << " connected twice!";
         /* TODO: this might be some stale client. Probably we could try to
          * send the ack back */
         return -1;
@@ -397,7 +397,7 @@ int Daemon::do_connect(const CtrlMsg& msg) {
       region_init_map[FAR_DRAM] = 0;
       auto client = std::make_shared<Client>(this, msg.id, region_init_map);
       client->connect(StorageType::LOCAL_DRAM);
-      MIDAS_LOG_PRINTF(kInfo, "Client %lu connected\n", msg.id);
+      ROSIN_LOG_PRINTF(kInfo, "Client %lu connected\n", msg.id);
       ul.lock();
       clients_.insert(std::make_pair(msg.id, std::move(client)));
       ul.unlock();
@@ -405,7 +405,7 @@ int Daemon::do_connect(const CtrlMsg& msg) {
     } else if (msg.mmsg.st == FAR_DRAM) {
       if (client_iter == clients_.cend()) {
         /* TODO: same as in do_disconnect */
-        MIDAS_LOG_PRINTF(kError, "Client: %lu doesn't exist!\n", msg.id);
+        ROSIN_LOG_PRINTF(kError, "Client: %lu doesn't exist!\n", msg.id);
         return -1;
       }
       ul.unlock();
@@ -413,10 +413,10 @@ int Daemon::do_connect(const CtrlMsg& msg) {
       client->connect(StorageType::FAR_DRAM);
       // client->region_limit_map[FAR_DRAM] = region_limit_map[FAR_DRAM];
       client->enable_far_memory = true;
-      MIDAS_LOG_PRINTF(kInfo, "Client %lu far connected\n", msg.id);
+      ROSIN_LOG_PRINTF(kInfo, "Client %lu far connected\n", msg.id);
     }
   } catch (boost::interprocess::interprocess_exception& e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
   }
   return 0;
 }
@@ -428,16 +428,16 @@ int Daemon::do_disconnect(const CtrlMsg& msg) {
     if (client_iter == clients_.cend()) {
       /* TODO: this might be some unregistered client. Probably we could try to
        * connect to it and send the ack back */
-      MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+      ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
       return -1;
     }
     auto client = std::move(client_iter->second);
     clients_.erase(msg.id);
     ul.unlock();
     client->disconnect();
-    MIDAS_LOG(kInfo) << "Client " << msg.id << " disconnected!";
+    ROSIN_LOG(kInfo) << "Client " << msg.id << " disconnected!";
   } catch (boost::interprocess::interprocess_exception& e) {
-    MIDAS_LOG(kError) << e.what();
+    ROSIN_LOG(kError) << e.what();
   }
 
   return 0;
@@ -449,7 +449,7 @@ int Daemon::do_alloc(const CtrlMsg& msg) {
   auto client_iter = clients_.find(msg.id);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
@@ -457,7 +457,7 @@ int Daemon::do_alloc(const CtrlMsg& msg) {
   assert(msg.id == client->id);
 
   StorageType st = msg.mmsg.st;
-  MIDAS_LOG(kDebug) << "alloc in " << ST_MAP[st];
+  ROSIN_LOG(kDebug) << "alloc in " << ST_MAP[st];
   client->alloc_region(st);
   return 0;
 }
@@ -468,7 +468,7 @@ int Daemon::do_overcommit(const CtrlMsg& msg) {
   auto client_iter = clients_.find(msg.id);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
@@ -484,7 +484,7 @@ int Daemon::do_free(const CtrlMsg& msg) {
   std::unique_lock<std::mutex> ul(mtx_);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
@@ -502,22 +502,22 @@ int Daemon::do_update_limit_req(const CtrlMsg& msg) {
   auto client_iter = clients_.find(msg.id);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
-  // MIDAS_LOG_PRINTF(kInfo, "msg.mmsg.size / kRegionSize: %lu, region_limit:
+  // ROSIN_LOG_PRINTF(kInfo, "msg.mmsg.size / kRegionSize: %lu, region_limit:
   // %lu\n", msg.mmsg.size / kRegionSize, region_limit_map[st]);
   auto upd_region_lim =
       std::min(msg.mmsg.size / kRegionSize, region_limit_map[st]);
   auto& client = client_iter->second;
 
-  // MIDAS_LOG(kInfo) << "do_update_limit_req: " << ST_MAP[msg.mmsg.st] << ",
-  // limit: " << upd_region_lim; MIDAS_LOG(kInfo) << "msg.mmsg.size /
+  // ROSIN_LOG(kInfo) << "do_update_limit_req: " << ST_MAP[msg.mmsg.st] << ",
+  // limit: " << upd_region_lim; ROSIN_LOG(kInfo) << "msg.mmsg.size /
   // kRegionSize: " << msg.mmsg.size / kRegionSize << ", region_limit_map[st]: "
   // << region_limit_map[st];
   if (upd_region_lim != client->region_limit_map[st]) {
-    MIDAS_LOG_PRINTF(kInfo, "update limit req: %ld in %s\n", upd_region_lim,
+    ROSIN_LOG_PRINTF(kInfo, "update limit req: %ld in %s\n", upd_region_lim,
                      ST_MAP[st].c_str());
     bool succ = client->update_limit(upd_region_lim, st);
   }
@@ -530,7 +530,7 @@ int Daemon::do_set_weight(const CtrlMsg& msg) {
   auto client_iter = clients_.find(msg.id);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
@@ -545,7 +545,7 @@ int Daemon::do_set_lat_critical(const CtrlMsg& msg) {
   auto client_iter = clients_.find(msg.id);
   if (client_iter == clients_.cend()) {
     /* TODO: same as in do_disconnect */
-    MIDAS_LOG(kError) << "Client " << msg.id << " doesn't exist!";
+    ROSIN_LOG(kError) << "Client " << msg.id << " doesn't exist!";
     return -1;
   }
   ul.unlock();
@@ -567,7 +567,7 @@ void Daemon::charge(int64_t nr_regions, StorageType st) {
   region_cnt_map[st] += nr_regions;
   if (region_cnt_map[st] > region_limit_map[st]) {
     std::unique_lock<std::mutex> ul(rbl_mtx_);
-    MIDAS_LOG_PRINTF(kInfo, "Shrink in %s, cnt/limit: %lu/%lu\n",
+    ROSIN_LOG_PRINTF(kInfo, "Shrink in %s, cnt/limit: %lu/%lu\n",
                      ST_MAP[st].c_str(), region_cnt_map[st].load(),
                      region_limit_map[st]);
     status_[st] = MemStatus::NEED_SHRINK;
@@ -577,7 +577,7 @@ void Daemon::charge(int64_t nr_regions, StorageType st) {
 
 void Daemon::uncharge(int64_t nr_regions, StorageType st) {
   region_cnt_map[st] -= nr_regions;
-  MIDAS_LOG_PRINTF(kInfo, "%s region cnt/limit: %lu/%lu\n", ST_MAP[st].c_str(),
+  ROSIN_LOG_PRINTF(kInfo, "%s region cnt/limit: %lu/%lu\n", ST_MAP[st].c_str(),
                    region_cnt_map[st].load(), region_limit_map[st]);
   if (region_cnt_map[st] < region_limit_map[st]) {
     std::unique_lock<std::mutex> ul(rbl_mtx_);
@@ -598,14 +598,14 @@ void Daemon::monitor() {
       upd_region_limit_map[it.first] /= kRegionSize;
     }
 
-    // MIDAS_LOG(kDebug) << "region_limit_map.size(): " <<
+    // ROSIN_LOG(kDebug) << "region_limit_map.size(): " <<
     // region_limit_map.size();
     for (auto it : region_limit_map) {
       StorageType st = it.first;
       uint64_t region_limit_val = it.second;
       if (region_limit_val != upd_region_limit_map[st]) {
         if (kEnableMemPressureSimu)
-          MIDAS_LOG_PRINTF(kInfo, "%s : %lu -> %lu\n", ST_MAP[st].c_str(),
+          ROSIN_LOG_PRINTF(kInfo, "%s : %lu -> %lu\n", ST_MAP[st].c_str(),
                            region_limit_val, upd_region_limit_map[st]);
         region_limit_map[st] = upd_region_limit_map[st];
         if (region_cnt_map[st] > region_limit_val) {  // invoke rebalancer
@@ -621,23 +621,23 @@ void Daemon::monitor() {
 
     if (new_policy >= Policy::Static && new_policy < Policy::NumPolicy &&
         new_policy != policy) {
-      // MIDAS_LOG_PRINTF(kInfo, "Policy: %d\n", new_policy);
-      MIDAS_LOG(kInfo) << "Policy changed " << policy << " -> " << new_policy;
+      // ROSIN_LOG_PRINTF(kInfo, "Policy: %d\n", new_policy);
+      ROSIN_LOG(kInfo) << "Policy changed " << policy << " -> " << new_policy;
       policy = static_cast<Policy>(new_policy);
     }
 
     if (policy == Policy::Static && num_connected_clients > 0) {
-      // MIDAS_LOG_PRINTF(kInfo, "Current policy is Static!\n");
+      // ROSIN_LOG_PRINTF(kInfo, "Current policy is Static!\n");
       int avg_local_region_limit =
           (int)(region_limit_map[LOCAL_DRAM] / num_connected_clients);
-      // MIDAS_LOG_PRINTF(kInfo, "Average the local region limit: %d\n",
+      // ROSIN_LOG_PRINTF(kInfo, "Average the local region limit: %d\n",
       // avg_local_region_limit);
       for (auto client : clients_) {
         client.second->update_limit(avg_local_region_limit, LOCAL_DRAM);
       }
       int avg_far_region_limit =
           (int)(region_limit_map[FAR_DRAM] / num_connected_clients);
-      // MIDAS_LOG_PRINTF(kInfo, "Average the far region limit: %d\n",
+      // ROSIN_LOG_PRINTF(kInfo, "Average the far region limit: %d\n",
       // avg_far_region_limit);
       for (auto client : clients_) {
         if (!client.second->enable_far_memory)
@@ -646,7 +646,7 @@ void Daemon::monitor() {
       }
     }
 
-    // MIDAS_LOG(kDebug) << "cxl_region_limit_: " << cxl_region_limit_;
+    // ROSIN_LOG(kDebug) << "cxl_region_limit_: " << cxl_region_limit_;
     std::this_thread::sleep_for(
         std::chrono::seconds(kMonitorInteral));  // 每1us检查下内存额度是否变化
   }
@@ -676,7 +676,7 @@ void Daemon::profiler() {
         if (!alive) {
           std::unique_lock<std::mutex> ul(dead_mtx);
           dead_clients.emplace_back(client->id);
-          MIDAS_LOG_PRINTF(kInfo, "Client: %lu dead!\n", client->id);
+          ROSIN_LOG_PRINTF(kInfo, "Client: %lu dead!\n", client->id);
           return;
         }
         if (client->stats_.local_perf_gain > kPerfZeroThresh ||
@@ -717,7 +717,7 @@ void Daemon::invoke_rebalancer(StorageType st, int nr_active_clients) {
     status_[st] = MemStatus::NEED_SHRINK;
     rbl_cv_[st].notify_one();
   } else {
-    MIDAS_ABORT("Impossible to reach here!");
+    ROSIN_ABORT("Impossible to reach here!");
   }
 }
 
@@ -749,7 +749,7 @@ void Daemon::_rebalancer(StorageType st) {
         break;
       case MemStatus::NEED_REBALANCE:
         if (policy == Policy::Static) {
-          // MIDAS_LOG_PRINTF(kInfo, "Need rebalance but static\n");
+          // ROSIN_LOG_PRINTF(kInfo, "Need rebalance but static\n");
           /* do nothing */
         } else if (policy == Policy::Rosin)
           on_mem_rebalance(st);
@@ -759,7 +759,7 @@ void Daemon::_rebalancer(StorageType st) {
           on_mem_rebalance(st);
         break;
       default:
-        MIDAS_LOG(kError) << "Memory rebalancer is waken up for unknown reason";
+        ROSIN_LOG(kError) << "Memory rebalancer is waken up for unknown reason";
     }
     status_[st] = MemStatus::NORMAL;
   }
@@ -791,7 +791,7 @@ void Daemon::on_mem_shrink(StorageType st) {
       //   exit(-1);
       bool succ = client->update_limit(new_limit, st);
       nr_to_reclaim -= nr_reclaimed;
-      MIDAS_LOG_PRINTF(
+      ROSIN_LOG_PRINTF(
           kInfo, "Reclaimed inactive client %lu %ld %s regions, %lu -> %lu\n",
           client->id, nr_reclaimed, ST_MAP[st].c_str(), old_limit, new_limit);
     }
@@ -817,16 +817,16 @@ void Daemon::on_mem_shrink(StorageType st) {
       int64_t new_limit = std::max(1l, old_limit - nr_reclaimed);
       bool succ = client->update_limit(new_limit, st);
       nr_to_reclaim -= nr_reclaimed;
-      MIDAS_LOG_PRINTF(
+      ROSIN_LOG_PRINTF(
           kInfo, "Reclaimed active client %lu %ld %s regions, %lu -> %lu\n",
           client->id, nr_reclaimed, ST_MAP[st].c_str(), old_limit, new_limit);
     }
   }
-  MIDAS_LOG(kInfo) << "Memory shrink done! Total regions: "
+  ROSIN_LOG(kInfo) << "Memory shrink done! Total regions: "
                    << region_cnt_map[st] << "/" << region_limit_map[st];
   std::unique_lock<std::mutex> ul(mtx_);
   for (auto& [_, client] : clients_) {
-    MIDAS_LOG(kInfo) << "Client " << client->id
+    ROSIN_LOG(kInfo) << "Client " << client->id
                      << " regions: " << client->region_cnt_map[st] << "/"
                      << client->region_limit_map[st];
   }
@@ -842,7 +842,7 @@ void Daemon::on_mem_expand(StorageType st) {
   if (interval <= 0)
     return;
 
-  // MIDAS_LOG_PRINTF(kInfo, "Memory expand in %s: cnt/limit: %lu/%lu\n",
+  // ROSIN_LOG_PRINTF(kInfo, "Memory expand in %s: cnt/limit: %lu/%lu\n",
   //                  ST_MAP[st].c_str(), region_cnt_map[st].load(),
   //                  region_limit_map[st]);
 
@@ -871,7 +871,7 @@ void Daemon::on_mem_expand(StorageType st) {
         auto new_limit = old_limit + nr_per_client;
         client->update_limit(new_limit, st);
         expanded = true;
-        MIDAS_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
+        ROSIN_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
                          client->id, nr_per_client, ST_MAP[st].c_str(),
                          old_limit, new_limit);
       }
@@ -891,7 +891,7 @@ void Daemon::on_mem_expand(StorageType st) {
       auto new_limit = old_limit + nr_per_client;
       client->update_limit(client->region_limit_map[st] + nr_per_client, st);
       expanded = true;
-      MIDAS_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
+      ROSIN_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
                        client->id, nr_per_client, ST_MAP[st].c_str(), old_limit,
                        new_limit);
     }
@@ -902,7 +902,7 @@ void Daemon::on_mem_expand(StorageType st) {
         int64_t nr_per_client = nr_to_grant / empty_clients.size();
         nr_per_client = std::min<int64_t>(kMaxExpandThresh, nr_per_client);
         for (auto client : empty_clients) {
-          MIDAS_LOG_PRINTF(kInfo, "empty client %lu update %s limit %ld->%ld\n",
+          ROSIN_LOG_PRINTF(kInfo, "empty client %lu update %s limit %ld->%ld\n",
                            client->id, ST_MAP[st].c_str(),
                            client->region_limit_map[st],
                            client->region_limit_map[st] + nr_per_client);
@@ -929,7 +929,7 @@ void Daemon::on_mem_expand(StorageType st) {
         bool succ = client->update_limit(new_limit, st);
         nr_to_grant -= nr_granted;
         expanded = true;
-        MIDAS_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
+        ROSIN_LOG_PRINTF(kInfo, "Grant client %lu %ld %s regions, %lu -> %lu\n",
                          client->id, nr_granted, ST_MAP[st].c_str(), old_limit,
                          new_limit);
       }
@@ -937,11 +937,11 @@ void Daemon::on_mem_expand(StorageType st) {
   }
 
   if (expanded) {
-    MIDAS_LOG(kInfo) << "Memory expansion done! Total regions: "
+    ROSIN_LOG(kInfo) << "Memory expansion done! Total regions: "
                      << region_cnt_map[st] << "/" << region_limit_map[st];
     std::unique_lock<std::mutex> ul(mtx_);
     for (auto& [_, client] : clients_) {
-      auto mem_type = MIDAS_LOG(kInfo)
+      auto mem_type = ROSIN_LOG(kInfo)
                       << "Client " << client->id << " " << ST_MAP[st]
                       << " regions: " << client->region_cnt_map[st] << "/"
                       << client->region_limit_map[st];
@@ -994,7 +994,7 @@ void Daemon::on_mem_rebalance(StorageType st) {
       });
 
   // for (auto client : candidates) {
-  //   MIDAS_LOG_PRINTF(kInfo, "Rebalance, client %lu gain: %lf\n", client->id,
+  //   ROSIN_LOG_PRINTF(kInfo, "Rebalance, client %lu gain: %lf\n", client->id,
   //                    std::log2(get_perf_gain(client, st)));
   // }
 
@@ -1036,12 +1036,12 @@ void Daemon::on_mem_rebalance(StorageType st) {
               : 0;
       // slow_down the allocation to local dram if far memory has high gain.
       // if (st == LOCAL_DRAM && candidate->slown_down) {
-      //   MIDAS_LOG_PRINTF(kInfo, "Client %lu slow down\n", candidate->id);
+      //   ROSIN_LOG_PRINTF(kInfo, "Client %lu slow down\n", candidate->id);
       //   nr_to_grant /= 8;
       // }
 
       // if (st == FAR_DRAM && get_perf_gain(candidate, st) < 0) {
-      //   MIDAS_LOG_PRINTF(kInfo, "Far gain <= 0\n");
+      //   ROSIN_LOG_PRINTF(kInfo, "Far gain <= 0\n");
       //   nr_to_grant = 0;
       // }
 
@@ -1129,7 +1129,7 @@ void Daemon::on_mem_rebalance(StorageType st) {
     auto idle = idles[i];
     if (plan_idle_reclaims[i] == 0)
       continue;
-    MIDAS_LOG_PRINTF(kInfo, "Idle client %lu update %s limit: %ld->%ld\n",
+    ROSIN_LOG_PRINTF(kInfo, "Idle client %lu update %s limit: %ld->%ld\n",
                      idle->id, ST_MAP[st].c_str(), idle->region_limit_map[st],
                      idle->region_limit_map[st] + plan_idle_reclaims[i]);
     idle->update_limit(idle->region_limit_map[st] + plan_idle_reclaims[i], st);
@@ -1139,7 +1139,7 @@ void Daemon::on_mem_rebalance(StorageType st) {
     auto candidate = candidates[i];
     if (plan_adjusts[i] == 0)
       continue;
-    MIDAS_LOG_PRINTF(kInfo, "Adjust client %lu update %s limit: %ld->%ld\n",
+    ROSIN_LOG_PRINTF(kInfo, "Adjust client %lu update %s limit: %ld->%ld\n",
                      candidate->id, ST_MAP[st].c_str(),
                      candidate->region_limit_map[st],
                      candidate->region_limit_map[st] + plan_adjusts[i]);
@@ -1150,11 +1150,11 @@ void Daemon::on_mem_rebalance(StorageType st) {
   }
 
   if (rebalanced) {
-    MIDAS_LOG(kInfo) << "Memory rebalance done! Total regions: "
+    ROSIN_LOG(kInfo) << "Memory rebalance done! Total regions: "
                      << region_cnt_map[st] << "/" << region_limit_map[st];
     std::unique_lock<std::mutex> ul(mtx_);
     for (auto& [_, client] : clients_) {
-      MIDAS_LOG_PRINTF(kInfo, "Client %lu %s regions: %ld/%ld\n", client->id,
+      ROSIN_LOG_PRINTF(kInfo, "Client %lu %s regions: %ld/%ld\n", client->id,
                        ST_MAP[st].c_str(), client->region_cnt_map[st],
                        client->region_limit_map[st]);
     }
@@ -1178,7 +1178,7 @@ void Daemon::pre_process_perf_gain(
       auto local_gain = get_perf_gain(candidates[i], LOCAL_DRAM);
       auto far_gain = get_perf_gain(candidates[i], FAR_DRAM);
       if (far_gain != 0 && far_gain / local_gain > 0.8) {
-        MIDAS_LOG_PRINTF(
+        ROSIN_LOG_PRINTF(
             kInfo, "Slowndown the local memory allocation for client: %lu\n",
             candidates[i]->id);
         // candidates[i]->stats_.local_perf_gain /= 8;
@@ -1219,7 +1219,7 @@ void Daemon::keep_min_regions(std::vector<int64_t>& plans,
     plans[idx] -= nr_update;
     nr_sum_compensate += nr_update;
     if (nr_sum_compensate >= nr_needs_reclaim) {
-      MIDAS_LOG_PRINTF(kInfo, "Minium reallocate over\n");
+      ROSIN_LOG_PRINTF(kInfo, "Minium reallocate over\n");
       break;
     }
   }
@@ -1288,11 +1288,11 @@ void Daemon::on_mem_rebalance_cliffhanger(StorageType st) {
     victim_idx++;
   }
   if (rebalanced) {
-    MIDAS_LOG(kInfo) << "Memory rebalance done! Total regions: "
+    ROSIN_LOG(kInfo) << "Memory rebalance done! Total regions: "
                      << region_cnt_map[st] << "/" << region_limit_map[st];
     std::unique_lock<std::mutex> ul(mtx_);
     for (auto& [_, client] : clients_) {
-      MIDAS_LOG(kInfo) << "Client " << client->id << " " << ST_MAP[st]
+      ROSIN_LOG(kInfo) << "Client " << client->id << " " << ST_MAP[st]
                        << " regions: " << client->region_cnt_map[st] << "/"
                        << client->region_limit_map[st];
     }
@@ -1307,7 +1307,7 @@ void Daemon::serve() {
     backend = "RDMA";
   else
     backend = "TCP";
-  MIDAS_LOG_PRINTF(kInfo, "Daemon starts listening..., the backend is %s\n",
+  ROSIN_LOG_PRINTF(kInfo, "Daemon starts listening..., the backend is %s\n",
                    backend.c_str());
 
   while (!terminated_) {
@@ -1315,7 +1315,7 @@ void Daemon::serve() {
     if (ctrlq_.timed_recv(&msg, sizeof(CtrlMsg), kServeTimeout) != 0)
       continue;
 
-    // MIDAS_LOG(kInfo) << "Daemon recved msg " << msg.op;
+    // ROSIN_LOG(kInfo) << "Daemon recved msg " << msg.op;
     switch (msg.op) {
       case CONNECT:
         do_connect(msg);
@@ -1342,11 +1342,11 @@ void Daemon::serve() {
         do_set_lat_critical(msg);
         break;
       default:
-        MIDAS_LOG(kError) << "Recved unknown message: " << msg.op;
+        ROSIN_LOG(kError) << "Recved unknown message: " << msg.op;
     }
   }
 
-  MIDAS_LOG(kInfo) << "Daemon stopped to serve...";
+  ROSIN_LOG(kInfo) << "Daemon stopped to serve...";
 }
 
 namespace utils {
@@ -1354,12 +1354,12 @@ namespace utils {
 uint64_t check_sys_avail_mem() {
   struct sysinfo info;
   if (sysinfo(&info) != 0) {
-    MIDAS_LOG(kError) << "Error when calling sysinfo()";
+    ROSIN_LOG(kError) << "Error when calling sysinfo()";
     return -1;
   }
 
   uint64_t avail_mem_bytes = info.freeram * info.mem_unit;
-  MIDAS_LOG(kDebug) << "Available Memory: " << avail_mem_bytes / (1024 * 1024)
+  ROSIN_LOG(kDebug) << "Available Memory: " << avail_mem_bytes / (1024 * 1024)
                     << " MB";
   return avail_mem_bytes;
 }

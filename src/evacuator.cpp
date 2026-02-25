@@ -246,7 +246,7 @@ void Evacuator::swap_based_local_gc(SyncSegmentList *stash_list) {
   }
 
   if (ENABLE_GC_PRINT && nr_scanned)
-    MIDAS_LOG_PRINTF(kInfo, 
+    ROSIN_LOG_PRINTF(kInfo, 
       "GC: %d scanned, %d migrated, %d delayed, %d swapped (%lfs).\n", 
       nr_scanned, nr_migted, nr_delayed, nr_swapped, chrono_utils::duration(stt, end));
 }
@@ -307,7 +307,7 @@ void Evacuator::reclaim_based_local_gc(SyncSegmentList *stash_list) {
   }
   auto end = chrono_utils::now();
   if (ENABLE_GC_PRINT && nr_scanned) 
-    MIDAS_LOG_PRINTF(kInfo, 
+    ROSIN_LOG_PRINTF(kInfo, 
       "GC: %d scanned, %d evaced, %d delayed (%lfs).\n", 
       nr_scanned, nr_evaced, nr_delayed, chrono_utils::duration(stt, end));
 }
@@ -328,7 +328,7 @@ void Evacuator::force_gc(StorageType st) {
     if (!segment)
       break;
     if (segment.use_count() != 1)
-      MIDAS_LOG(kError) << segment << " " << segment.use_count();
+      ROSIN_LOG(kError) << segment << " " << segment.use_count();
     assert(segment.use_count() <= 2);
     segment->destroy();
     nr_force_reclaimed++;
@@ -345,7 +345,7 @@ void Evacuator::force_gc(StorageType st) {
   }
         
   if (ENABLE_GC_PRINT && nr_force_reclaimed)
-    MIDAS_LOG_PRINTF(kInfo, 
+    ROSIN_LOG_PRINTF(kInfo, 
       "%s GC: %d force reclaimed (%lfs).\n", ST_MAP[st].c_str(),
       nr_force_reclaimed, chrono_utils::duration(stt, end));
 }
@@ -411,7 +411,7 @@ void Evacuator::reclaim_based_remote_gc(SyncSegmentList *stash_list) {
   auto end = chrono_utils::now();
 
   if (ENABLE_GC_PRINT && nr_scanned)
-    MIDAS_LOG_PRINTF(kInfo, 
+    ROSIN_LOG_PRINTF(kInfo, 
       "GC: %d scanned, %d evaced, %d delayed (%lfs).\n", 
       nr_scanned, nr_evaced, nr_delayed, chrono_utils::duration(stt, end));
 }
@@ -449,7 +449,7 @@ float Evacuator::scan(Segment* segment, int active_threshold, bool deactivate) {
   auto active_ratio = 1.0f * active_bytes / kLogSegmentSize;
 
   if (ENABLE_SCAN_PRINT)
-    MIDAS_LOG_PRINTF(kInfo,
+    ROSIN_LOG_PRINTF(kInfo,
       "SCAN: %ld active bytes, %ld inactive bytes, %.2f active ratio.\n",
       active_bytes, kLogSegmentSize - active_bytes, active_ratio);
 

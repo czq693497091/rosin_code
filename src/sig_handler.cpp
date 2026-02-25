@@ -44,7 +44,7 @@ bool SigHandler::softfault_handler(siginfo_t *info, ucontext_t *ctx) {
 
   void *ip = (void *)ctx->uc_mcontext.gregs[REG_RIP];
   uint64_t *bp = (uint64_t *)ctx->uc_mcontext.gregs[REG_RBP];
-  MIDAS_LOG_PRINTF(kDebug, "fault @ %p, ip = %p, bp = %p\n", info->si_addr, ip,
+  ROSIN_LOG_PRINTF(kDebug, "fault @ %p, ip = %p, bp = %p\n", info->si_addr, ip,
                    bp);
   // return false;
 
@@ -63,7 +63,7 @@ bool SigHandler::softfault_handler(siginfo_t *info, ucontext_t *ctx) {
     ctx->uc_mcontext.gregs[REG_RAX] = 0; // return value
   }
 
-  MIDAS_LOG_PRINTF(kDebug, "return to ip = %p, rbp = %p, rsp = %p\n",
+  ROSIN_LOG_PRINTF(kDebug, "return to ip = %p, rbp = %p, rsp = %p\n",
                    (void *)ctx->uc_mcontext.gregs[REG_RIP],
                    (void *)ctx->uc_mcontext.gregs[REG_RBP],
                    (void *)ctx->uc_mcontext.gregs[REG_RSP]);
@@ -76,10 +76,10 @@ static inline bool softfault_handler(siginfo_t *info, ucontext_t *ptr) {
 
 static void signal_segv(int signum, siginfo_t *info, void *ptr) {
   ucontext_t *ctx = reinterpret_cast<ucontext_t *>(ptr);
-  MIDAS_LOG(kDebug) << "Segmentation Fault!";
+  ROSIN_LOG(kDebug) << "Segmentation Fault!";
   if (softfault_handler(info, ctx))
     return;
-  MIDAS_LOG(kError) << "Cannot handle error @ " << ptr;
+  ROSIN_LOG(kError) << "Cannot handle error @ " << ptr;
   // print_callstack(info, ctx);
   std::cerr << "Stack Trace:\n" << boost::stacktrace::stacktrace() << std::endl;
 
@@ -92,7 +92,7 @@ void setup_sigsegv() {
   action.sa_sigaction = signal_segv;
   action.sa_flags = SA_SIGINFO;
   if (sigaction(SIGSEGV, &action, NULL) < 0)
-    MIDAS_LOG(kError) << "sigaction failed!";
+    ROSIN_LOG(kError) << "sigaction failed!";
 }
 
 SigHandler::SigHandler() { setup_sigsegv(); }

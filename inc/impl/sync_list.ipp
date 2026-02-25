@@ -108,7 +108,7 @@ SyncList<Tp, Alloc, Lock>::create_node(const Tp &v) {
   }
   // assert(!node->obj.null());
   if (node->obj.null()) {
-    MIDAS_LOG(kError) << "new list node is freed!";
+    ROSIN_LOG(kError) << "new list node is freed!";
     delete node;
     return nullptr;
   }

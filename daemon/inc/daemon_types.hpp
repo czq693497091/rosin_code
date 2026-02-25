@@ -106,7 +106,7 @@ public:
     Invalid = -1,
     Static = 0,
     Rosin,
-    Rosin,
+    Midas,
     CliffHanger,
     RobinHood,
     ExpandOnly,
